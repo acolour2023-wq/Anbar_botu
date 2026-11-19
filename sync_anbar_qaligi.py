@@ -15,36 +15,6 @@ DATABASE_URL = os.environ.get(
     "postgresql://neondb_owner:npg_5ImHSDlnZJ6s@ep-blue-feather-as3nt6qo-pooler.c-4.eu-central-1.aws.neon.tech/neondb?sslmode=require"
 )
 
-def find_excel_file():
-    curr_dir = os.path.dirname(os.path.abspath(__file__))
-    candidates = [
-        "Son-Anbar-qalıgı.xlsx",
-        "Son-Anbar-qaligi.xlsx",
-        "Son anbar qaligi.xlsx",
-        "Son anbar qalıgı.xlsx",
-        "Anbar_Qaligi.xlsx",
-        "anbar_qaligi.xlsx"
-    ]
-    for c in candidates:
-        p = os.path.join(curr_dir, c)
-        if os.path.exists(p):
-            return p
-            
-    try:
-        for f in os.listdir(curr_dir):
-            if f.startswith("~$") or f.endswith(".bak") or "netice" in f.lower() or "sayim" in f.lower():
-                continue
-            if f.lower().endswith(".xlsx"):
-                f_norm = normalize_header(f)
-                if "anbar" in f_norm or "qaliq" in f_norm:
-                    return os.path.join(curr_dir, f)
-    except Exception:
-        pass
-        
-    return os.path.join(curr_dir, "Son anbar qaligi.xlsx")
-
-EXCEL_FILE = find_excel_file()
-
 def normalize_header(text):
     if not text:
         return ""
@@ -64,6 +34,52 @@ def normalize_header(text):
     for ch in ['_', '-', '.', '/', '\\', ':', ';', '(', ')', '[', ']']:
         text = text.replace(ch, ' ')
     return " ".join(text.split())
+
+def find_excel_file():
+    curr_dir = os.path.dirname(os.path.abspath(__file__))
+    desktop = os.path.join(os.path.expanduser("~"), "Desktop")
+    
+    candidates = [
+        os.path.join(curr_dir, "Anbar_Qaligi_Son.xlsx"),
+        os.path.join(curr_dir, "Anbar_Qaligi_Son.xls"),
+        os.path.join(curr_dir, "Son anbar qaligi.xlsx"),
+        os.path.join(curr_dir, "Son anbar qaligi.xls"),
+        os.path.join(curr_dir, "Son-Anbar-qaligi.xlsx"),
+        os.path.join(curr_dir, "Anbar_Qaligi.xlsx"),
+        os.path.join(curr_dir, "Anbar_Qaligi.xls"),
+        os.path.join(desktop, "Anbar_Qaligi_Son.xlsx"),
+        os.path.join(desktop, "Anbar_Qaligi_Son.xls"),
+        os.path.join(desktop, "Son anbar qaligi.xlsx"),
+    ]
+    
+    # Check all candidate paths and also look for recently exported Mikro files
+    all_found = []
+    for c in candidates:
+        if os.path.exists(c):
+            all_found.append(c)
+
+    for search_dir in [curr_dir, desktop]:
+        try:
+            for f in os.listdir(search_dir):
+                if f.startswith("~$") or f.endswith(".bak") or "netice" in f.lower() or "sayim" in f.lower() or "vozvrat" in f.lower():
+                    continue
+                if f.lower().endswith((".xlsx", ".xls")):
+                    f_norm = normalize_header(f)
+                    if "anbar" in f_norm or "qaliq" in f_norm or f.lower().startswith("grr"):
+                        full_p = os.path.join(search_dir, f)
+                        if full_p not in all_found:
+                            all_found.append(full_p)
+        except Exception:
+            pass
+
+    if all_found:
+        # Sort by last modification time, newest first!
+        all_found.sort(key=lambda x: os.path.getmtime(x), reverse=True)
+        return all_found[0]
+
+    return os.path.join(curr_dir, "Anbar_Qaligi_Son.xlsx")
+
+EXCEL_FILE = find_excel_file()
 
 barkod_synonyms = [
     'barkod', 'barkkod', 'barcode', 'strixkod', 'strix-kod', 'strix_kod',
@@ -149,75 +165,72 @@ def sync_excel_to_db(filepath):
         return False
 
     print(f"\n[OKUNUR] Fayl oxunur: {os.path.basename(filepath)}...")
-    try:
-        wb = openpyxl.load_workbook(filepath, data_only=True)
-        sheet = wb.active
-    except Exception as e:
-        print(f"[XETA] Excel faylını açmaq mümkün olmadı (bəlkə başqa proqramda açıqdır?): {e}")
-        return False
-
-    headers = {}
-    for col in range(1, sheet.max_column + 1):
-        val = sheet.cell(row=1, column=col).value
-        if val is not None:
-            headers[normalize_header(val)] = col
-
-    barkod_col = find_col_index(headers, barkod_synonyms)
-    kod_col = find_col_index(headers, kod_synonyms, exclude_indices={barkod_col} if barkod_col else set())
-
-    if not barkod_col and kod_col:
-        barkod_col = kod_col
-        kod_col = None
-
-    brend_col = find_col_index(headers, brend_synonyms)
-    adi_col = find_col_index(headers, adi_synonyms, exclude_indices={brend_col} if brend_col else set())
-    if not brend_col:
-        brend_col = adi_col
-
-    anbar_qaligi_col = find_col_index(headers, qaliq_synonyms)
-    qiymet_col = find_col_index(headers, qiymet_synonyms)
-
-    if not anbar_qaligi_col or not barkod_col:
-        print(f"[XETA] Vacib sütunlar tapılmadı! Barkod sütunu: {barkod_col}, Qalıq sütunu: {anbar_qaligi_col}")
-        return False
-
+    
     products_data = []
     seen = set()
 
-    for r in range(2, sheet.max_row + 1):
-        b_val = sheet.cell(row=r, column=barkod_col).value
-        barcode = ""
-        if b_val is not None:
-            if isinstance(b_val, float):
-                barcode = str(int(b_val)).strip()
-            else:
-                barcode = str(b_val).strip()
+    try:
+        import pandas as pd
+        df = pd.read_excel(filepath, dtype=str)
+        headers = {}
+        for col_idx, col_name in enumerate(df.columns):
+            if col_name is not None and not str(col_name).startswith("Unnamed"):
+                headers[normalize_header(str(col_name))] = col_idx
 
-        kod_val = ""
-        if kod_col:
-            k_val = sheet.cell(row=r, column=kod_col).value
-            if k_val is not None:
-                if isinstance(k_val, float):
-                    kod_val = str(int(k_val)).strip()
-                else:
-                    kod_val = str(k_val).strip()
+        barkod_col_idx = find_col_index(headers, barkod_synonyms)
+        kod_col_idx = find_col_index(headers, kod_synonyms, exclude_indices={barkod_col_idx} if barkod_col_idx is not None else set())
 
-        if not barcode:
-            if kod_val:
-                barcode = kod_val
-            else:
+        if barkod_col_idx is None and kod_col_idx is not None:
+            barkod_col_idx = kod_col_idx
+            kod_col_idx = None
+
+        brend_col_idx = find_col_index(headers, brend_synonyms)
+        adi_col_idx = find_col_index(headers, adi_synonyms, exclude_indices={brend_col_idx} if brend_col_idx is not None else set())
+        if brend_col_idx is None:
+            brend_col_idx = adi_col_idx
+
+        anbar_qaligi_col_idx = find_col_index(headers, qaliq_synonyms)
+        qiymet_col_idx = find_col_index(headers, qiymet_synonyms)
+
+        if anbar_qaligi_col_idx is None or barkod_col_idx is None:
+            print(f"[XETA] Vacib sütunlar tapılmadı! Barkod sütunu: {barkod_col_idx}, Qalıq sütunu: {anbar_qaligi_col_idx}")
+            return False
+
+        col_names = df.columns
+        b_name = col_names[barkod_col_idx]
+        k_name = col_names[kod_col_idx] if kod_col_idx is not None else None
+        br_name = col_names[brend_col_idx] if brend_col_idx is not None else None
+        ad_name = col_names[adi_col_idx] if adi_col_idx is not None else None
+        q_name = col_names[anbar_qaligi_col_idx]
+        p_name = col_names[qiymet_col_idx] if qiymet_col_idx is not None else None
+
+        for _, row in df.iterrows():
+            b_val = str(row[b_name]).strip() if pd.notna(row[b_name]) else ""
+            if b_val.endswith(".0"): b_val = b_val[:-2]
+
+            kod_val = ""
+            if k_name and pd.notna(row[k_name]):
+                kod_val = str(row[k_name]).strip()
+                if kod_val.endswith(".0"): kod_val = kod_val[:-2]
+
+            barcode = b_val if b_val else kod_val
+            if not barcode or barcode.lower() in ('nan', 'none', 'cəmi', 'cemi', 'total'):
                 continue
 
-        if barcode in seen:
-            continue
-        seen.add(barcode)
+            if barcode in seen:
+                continue
+            seen.add(barcode)
 
-        brend_val = str(sheet.cell(row=r, column=brend_col).value or "Naməlum").strip() if brend_col else "Naməlum"
-        adi_val = str(sheet.cell(row=r, column=adi_col).value or "").strip() if adi_col else ""
-        qaliq = parse_num(sheet.cell(row=r, column=anbar_qaligi_col).value)
-        qiymet = parse_num(sheet.cell(row=r, column=qiymet_col).value) if qiymet_col else 0.0
+            brend_val = str(row[br_name]).strip() if br_name and pd.notna(row[br_name]) else "Naməlum"
+            adi_val = str(row[ad_name]).strip() if ad_name and pd.notna(row[ad_name]) else ""
+            qaliq = parse_num(row[q_name])
+            qiymet = parse_num(row[p_name]) if p_name else 0.0
 
-        products_data.append((barcode, kod_val, brend_val, adi_val, qaliq, qiymet))
+            products_data.append((barcode, kod_val, brend_val, adi_val, qaliq, qiymet))
+
+    except Exception as e:
+        print(f"[XETA] Excel faylını açmaq mümkün olmadı (bəlkə başqa proqramda açıqdır?): {e}")
+        return False
 
     print(f"[MELUMAT] Excel-də {len(products_data)} unikal məhsul aşkar edildi. Bulud bazasına qoşulur...")
 
