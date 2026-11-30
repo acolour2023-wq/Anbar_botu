@@ -345,31 +345,37 @@ Qaydalar:
 
     # Məlumatların təmizlənməsi (Malın gəldiyi bölgə)
     def _norm_az(s):
-        s = str(s or "").strip().lower()
-        for src, dst in [("ş", "s"), ("ə", "e"), ("ç", "c"), ("ğ", "g"), ("ö", "o"), ("ü", "u"), ("ı", "i"), ("i̇", "i")]:
+        s = str(s or "").strip().lower().replace("\u0307", "")
+        for src, dst in [("ş", "s"), ("ə", "e"), ("ç", "c"), ("ğ", "g"), ("ö", "o"), ("ü", "u"), ("ı", "i")]:
             s = s.replace(src, dst)
         return s
 
-    gence_keys = ["gence", "goranboy", "goygol", "samux", "mingecevir", "naftalan", "yevlax", "elvin orucov", "qulam", "kraska"]
-    semkir_keys = ["semkir", "tovuz", "qazax", "gedebey", "agstafa", "qovlar", "zeyem", "nurlan", "ruzi", "ziya"]
+    gence_addr_keys = ["gence", "goranboy", "goygol", "samux", "mingecevir", "naftalan", "yevlax", "nizami", "kepez"]
+    semkir_addr_keys = ["semkir", "tovuz", "qazax", "gedebey", "agstafa", "qovlar", "zeyem", "deller"]
+
+    gence_rep_keys = ["elvin", "qulam", "kraska", "252 03 17", "483 88 81"]
+    semkir_rep_keys = ["nurlan", "ruzi", "ziya", "516322224", "632 22 24", "366 83", "709-13-13", "709 13 13"]
 
     unvan_n = _norm_az(data.get("unvan"))
     alici_n = _norm_az(data.get("alici"))
     tem_n = _norm_az(data.get("temsilci"))
+    tem_kod = str(data.get("temsilci_kod") or "").strip()
     combined_n = f"{unvan_n} {alici_n} {tem_n}"
     raw_bolge_n = _norm_az(data.get("bolge"))
     fno_n = _norm_az(data.get("faktura_no"))
 
     if manual_bolge and manual_bolge in ["Şəmkir", "Gəncə"]:
         data["bolge"] = manual_bolge
-    elif any(k in unvan_n for k in gence_keys):
+    elif any(k in unvan_n for k in gence_addr_keys):
         data["bolge"] = "Gəncə"
-    elif any(k in unvan_n for k in semkir_keys):
+    elif any(k in unvan_n for k in semkir_addr_keys):
         data["bolge"] = "Şəmkir"
-    elif any(k in combined_n for k in gence_keys) and not any(k in combined_n for k in semkir_keys):
+    elif any(k in combined_n for k in gence_addr_keys + gence_rep_keys) and not any(k in combined_n for k in semkir_addr_keys + semkir_rep_keys):
         data["bolge"] = "Gəncə"
-    elif any(k in combined_n for k in semkir_keys) and not any(k in combined_n for k in gence_keys):
+    elif any(k in combined_n for k in semkir_addr_keys + semkir_rep_keys) and not any(k in combined_n for k in gence_addr_keys + gence_rep_keys):
         data["bolge"] = "Şəmkir"
+    elif tem_kod.startswith("2000"):
+        data["bolge"] = "Gəncə"
     elif "gence" in raw_bolge_n:
         data["bolge"] = "Gəncə"
     elif "semkir" in raw_bolge_n:
