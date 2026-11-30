@@ -2517,6 +2517,23 @@ def api_vozvrat_update_anbar():
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+@app.route("/api/vozvrat/update_bolge", methods=["POST"])
+def api_vozvrat_update_bolge():
+    try:
+        data = request.get_json(silent=True) or request.form
+        faktura_id = data.get("faktura_id")
+        yeni_bolge = (data.get("bolge") or "").strip()
+        if not faktura_id or yeni_bolge not in ["Şəmkir", "Gəncə"]:
+            return jsonify({"status": "error", "message": "Düzgün faktura ID və bölgə ('Şəmkir' və ya 'Gəncə') tələb olunur"}), 400
+            
+        is_pg = (get_db_type() == "postgres")
+        ph = "%s" if is_pg else "?"
+        execute_query(f"UPDATE vozvrat_fakturalar SET bolge = {ph} WHERE id = {ph}", (yeni_bolge, faktura_id))
+        execute_query(f"UPDATE vozvrat_mallar SET bolge = {ph} WHERE faktura_id = {ph}", (yeni_bolge, faktura_id))
+        return jsonify({"status": "success", "message": f"Fakturanın bölgəsi '{yeni_bolge}' olaraq yeniləndi!"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
 @app.route("/api/vozvrat/image/<int:faktura_id>")
 def api_vozvrat_image(faktura_id):
     try:

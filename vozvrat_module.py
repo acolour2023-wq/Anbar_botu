@@ -257,7 +257,7 @@ Qaydalar:
    - "mallar" siyahısındakı bütün malların "miqdar" cəmi fakturanın altındakı "toplam_miqdar" ilə TAM EYNİ OLMALIDIR!
    - "mallar" siyahısındakı hər bir malın "qiymet * miqdar" cəmi fakturanın altındakı "cemi_qiymet" ilə TAM EYNİ OLMALIDIR!
    - Əgər malların cəmi fakturanın yekun miqdar və ya cəmindən azdırsa, deməli hansısa sətri (xüsusən 1-ci sətri) buraxmısan, cədvələ yenidən diqqətlə bax və bütün sətirləri çıxar!
-5. "bolge" sahesine malin HANSI BÖLGƏDƏN (müştəridən/mağazadan) gəldiyini yaz: Gəncə mağazası/təmsilçisidirsə "Gəncə", Şəmkir mağazası/təmsilçisidirsə "Şəmkir". Diqqət: Sağ yuxarı küncdəki anbar adına baxma, çünki bütün anbarlar Şəmkirdə yerləşir; sırf alıcıya, ünvana və koda bax!
+5. "bolge" sahesine malin HANSI BÖLGƏDƏN (müştəridən/mağazadan) gəldiyini yaz: Gəncə, Goranboy, Göygöl, Samux, Yevlax, Mingəçevir mağazası/ünvanı və ya Elvin/Qulam kimi Gəncə təmsilçisidirsə "Gəncə"; Şəmkir, Tovuz, Qazax, Ağstafa, Gədəbəy mağazası/ünvanı və ya Nurlan/Ruzi/Ziya kimi Şəmkir təmsilçisidirsə "Şəmkir". DİQQƏT: Faktura nömrəsində "26SMK" yazılmasına və ya sağ yuxarı küncdəki anbar adına baxıb aldanma, çünki Gəncə malları da "26SMK" nömrəsi ilə Şəmkir anbarına gələ bilir! Sırf Ünvana, Alıcıya və Satış Təmsilçisinə bax!
 6. Sag yuxari kuncdeki 'Anbar:' sahesini hec vaxt bos buraxma, 'anbar' acarina yaz."""
 
     # Bütün vərəqləri optimallaşdırıb API hissələrinə (parts) əlavə edirik
@@ -344,20 +344,40 @@ Qaydalar:
         )
 
     # Məlumatların təmizlənməsi (Malın gəldiyi bölgə)
+    def _norm_az(s):
+        s = str(s or "").strip().lower()
+        for src, dst in [("ş", "s"), ("ə", "e"), ("ç", "c"), ("ğ", "g"), ("ö", "o"), ("ü", "u"), ("ı", "i"), ("i̇", "i")]:
+            s = s.replace(src, dst)
+        return s
+
+    gence_keys = ["gence", "goranboy", "goygol", "samux", "mingecevir", "naftalan", "yevlax", "elvin orucov", "qulam", "kraska"]
+    semkir_keys = ["semkir", "tovuz", "qazax", "gedebey", "agstafa", "qovlar", "zeyem", "nurlan", "ruzi", "ziya"]
+
+    unvan_n = _norm_az(data.get("unvan"))
+    alici_n = _norm_az(data.get("alici"))
+    tem_n = _norm_az(data.get("temsilci"))
+    combined_n = f"{unvan_n} {alici_n} {tem_n}"
+    raw_bolge_n = _norm_az(data.get("bolge"))
+    fno_n = _norm_az(data.get("faktura_no"))
+
     if manual_bolge and manual_bolge in ["Şəmkir", "Gəncə"]:
         data["bolge"] = manual_bolge
-    elif "semkir" in str(data.get("alici", "")).lower() or "semkir" in str(data.get("unvan", "")).lower() or "semkir" in str(data.get("bolge", "")).lower() or "semkir" in str(data.get("temsilci", "")).lower() or "sm" in str(data.get("faktura_no", "")).lower():
+    elif any(k in unvan_n for k in gence_keys):
+        data["bolge"] = "Gəncə"
+    elif any(k in unvan_n for k in semkir_keys):
         data["bolge"] = "Şəmkir"
-    elif "gence" in str(data.get("alici", "")).lower() or "gence" in str(data.get("unvan", "")).lower() or "gence" in str(data.get("bolge", "")).lower() or "gence" in str(data.get("temsilci", "")).lower() or "gn" in str(data.get("faktura_no", "")).lower():
+    elif any(k in combined_n for k in gence_keys) and not any(k in combined_n for k in semkir_keys):
+        data["bolge"] = "Gəncə"
+    elif any(k in combined_n for k in semkir_keys) and not any(k in combined_n for k in gence_keys):
+        data["bolge"] = "Şəmkir"
+    elif "gence" in raw_bolge_n:
+        data["bolge"] = "Gəncə"
+    elif "semkir" in raw_bolge_n:
+        data["bolge"] = "Şəmkir"
+    elif "gn" in fno_n:
         data["bolge"] = "Gəncə"
     else:
-        raw_b = str(data.get("bolge", "")).strip()
-        if "semkir" in raw_b.lower():
-            data["bolge"] = "Şəmkir"
-        elif "gence" in raw_b.lower():
-            data["bolge"] = "Gəncə"
-        else:
-            data["bolge"] = "Şəmkir" if "sm" in str(data.get("faktura_no", "")).lower() else "Gəncə"
+        data["bolge"] = "Şəmkir" if "sm" in fno_n else "Gəncə"
         
     data["anbar"] = str(data.get("anbar") or "").strip()
     data["page_count"] = num_pages

@@ -305,9 +305,10 @@
                             <td class="p-3.5 font-bold font-mono text-white text-sm">${f.faktura_no || '-'}</td>
                             <td class="p-3.5 text-slate-400">${f.tarix || '-'}</td>
                             <td class="p-3.5 whitespace-nowrap">
-                                <span class="px-2.5 py-1 rounded-full font-bold text-xs inline-flex items-center gap-1 ${f.bolge === 'Şəmkir' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">
-                                    📍 ${f.bolge || 'Gəncə'}
-                                </span>
+                                <select onchange="updateFakturaBolge(${f.id}, this.value)" title="Bölgəni dəyiş" class="text-xs font-bold rounded-full px-2.5 py-1 focus:outline-none cursor-pointer border ${f.bolge === 'Şəmkir' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'}">
+                                    <option value="Gəncə" class="bg-slate-900 text-emerald-300" ${(f.bolge || 'Gəncə') === 'Gəncə' ? 'selected' : ''}>📍 Gəncə</option>
+                                    <option value="Şəmkir" class="bg-slate-900 text-blue-300" ${f.bolge === 'Şəmkir' ? 'selected' : ''}>📍 Şəmkir</option>
+                                </select>
                             </td>
                             <td class="p-3.5">
                                 <select onchange="updateFakturaAnbar(${f.id}, this.value)" title="Qəbul edilən anbarı dəyiş" class="text-xs bg-slate-950/80 hover:bg-slate-900 text-slate-200 border border-slate-700/80 rounded-lg px-2.5 py-1.5 font-semibold focus:outline-none focus:border-rose-500 cursor-pointer">
@@ -346,6 +347,24 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ faktura_id: id, anbar: newAnbar })
+                });
+                const res = await resp.json();
+                if (res.status === 'success') {
+                    loadFakturalar();
+                } else {
+                    alert('Xəta: ' + res.message);
+                }
+            } catch (e) {
+                alert('Bağlantı xətası: ' + e.message);
+            }
+        }
+
+        async function updateFakturaBolge(id, newBolge) {
+            try {
+                const resp = await fetch('/api/vozvrat/update_bolge', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ faktura_id: id, bolge: newBolge })
                 });
                 const res = await resp.json();
                 if (res.status === 'success') {
