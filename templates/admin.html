@@ -285,15 +285,217 @@
             0%, 100% { opacity: 0; } 
             50% { opacity: 0.5; } 
         }
+
+        /* =========================================================
+           THEME LAYER: Executive Light (#1) & Frost Blue (#8)
+           ========================================================= */
+        body.theme-light,
+        body.theme-frost {
+            color: #0f172a !important;
+            background-attachment: fixed !important;
+        }
+        body.theme-light {
+            background-color: #f8fafc !important;
+            background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px) !important;
+            background-size: 24px 24px !important;
+        }
+        body.theme-frost {
+            background-color: #eff5fc !important;
+            background-image:
+                radial-gradient(ellipse 60% 45% at 0% 0%, rgba(191, 219, 254, 0.55), transparent 60%),
+                radial-gradient(ellipse 60% 45% at 100% 100%, rgba(186, 230, 253, 0.45), transparent 60%) !important;
+            background-size: cover !important;
+        }
+        body.theme-light #particle-canvas,
+        body.theme-frost #particle-canvas,
+        body.theme-light .dark-glow-bg,
+        body.theme-frost .dark-glow-bg {
+            display: none !important;
+        }
+
+        /* Surfaces & Cards */
+        body.theme-light header,
+        body.theme-light .bg-slate-900\/60,
+        body.theme-light .bg-slate-900\/80,
+        body.theme-light .bg-slate-950\/80,
+        body.theme-light .bg-slate-950\/90,
+        body.theme-light .bg-slate-900 {
+            background-color: rgba(255, 255, 255, 0.95) !important;
+            border-color: rgba(226, 232, 240, 0.95) !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.theme-frost header,
+        body.theme-frost .bg-slate-900\/60,
+        body.theme-frost .bg-slate-900\/80,
+        body.theme-frost .bg-slate-950\/80,
+        body.theme-frost .bg-slate-950\/90,
+        body.theme-frost .bg-slate-900 {
+            background-color: rgba(255, 255, 255, 0.9) !important;
+            border-color: rgba(191, 219, 254, 0.85) !important;
+            box-shadow: 0 4px 16px rgba(29, 78, 216, 0.05) !important;
+        }
+
+        /* Text contrast in Light & Frost */
+        body.theme-light .text-white,
+        body.theme-frost .text-white,
+        body.theme-light .text-slate-50,
+        body.theme-frost .text-slate-50,
+        body.theme-light .text-slate-100,
+        body.theme-frost .text-slate-100,
+        body.theme-light .text-slate-200,
+        body.theme-frost .text-slate-200 {
+            color: #0f172a !important;
+        }
+        body.theme-light .text-slate-300,
+        body.theme-frost .text-slate-300,
+        body.theme-light .text-slate-400,
+        body.theme-frost .text-slate-400 {
+            color: #475569 !important;
+        }
+        /* Keep white text on solid dark/colored primary buttons */
+        body.theme-light .bg-indigo-600,
+        body.theme-light .bg-indigo-600 *,
+        body.theme-frost .bg-indigo-600,
+        body.theme-frost .bg-indigo-600 *,
+        body.theme-light .bg-emerald-600,
+        body.theme-frost .bg-emerald-600,
+        body.theme-light .bg-rose-600,
+        body.theme-frost .bg-rose-600 {
+            color: #ffffff !important;
+        }
+        body.theme-light .bg-indigo-600 {
+            background-color: #0f172a !important;
+        }
+        body.theme-light .bg-indigo-600:hover {
+            background-color: #1e293b !important;
+        }
+        body.theme-frost .bg-indigo-600 {
+            background-color: #1d4ed8 !important;
+        }
+        body.theme-frost .bg-indigo-600:hover {
+            background-color: #1e40af !important;
+        }
+
+        /* Subtle light buttons & inputs */
+        body.theme-light .bg-slate-800\/60,
+        body.theme-light .bg-slate-800\/40,
+        body.theme-light .bg-slate-800,
+        body.theme-light .bg-black\/40,
+        body.theme-light input,
+        body.theme-light select {
+            background-color: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        body.theme-frost .bg-slate-800\/60,
+        body.theme-frost .bg-slate-800\/40,
+        body.theme-frost .bg-slate-800,
+        body.theme-frost .bg-black\/40,
+        body.theme-frost input,
+        body.theme-frost select {
+            background-color: #eff6ff !important;
+            border-color: #bfdbfe !important;
+            color: #0f172a !important;
+        }
+        body.theme-light .text-purple-300, body.theme-frost .text-purple-300 { color: #6d28d9 !important; }
+        body.theme-light .text-rose-300, body.theme-frost .text-rose-300,
+        body.theme-light .text-rose-400, body.theme-frost .text-rose-400 { color: #be123c !important; }
+        body.theme-light .text-sky-400, body.theme-frost .text-sky-400 { color: #0369a1 !important; }
+        body.theme-light .text-teal-300, body.theme-frost .text-teal-300 { color: #0f766e !important; }
+        body.theme-light .text-emerald-400, body.theme-frost .text-emerald-400 { color: #047857 !important; }
+        body.theme-light .text-amber-400, body.theme-frost .text-amber-400 { color: #b45309 !important; }
+
+        /* Table & Borders in Light / Frost */
+        body.theme-light thead,
+        body.theme-light th {
+            background-color: #f1f5f9 !important;
+            color: #475569 !important;
+            border-color: #e2e8f0 !important;
+        }
+        body.theme-frost thead,
+        body.theme-frost th {
+            background-color: #e0edff !important;
+            color: #1e3a8a !important;
+            border-color: #bfdbfe !important;
+        }
+        body.theme-light tbody tr,
+        body.theme-frost tbody tr {
+            border-color: #e2e8f0 !important;
+        }
+        body.theme-light tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
+        body.theme-frost tbody tr:hover {
+            background-color: #eff6ff !important;
+        }
+        body.theme-light .border-white\/10,
+        body.theme-light .border-white\/5 {
+            border-color: #e2e8f0 !important;
+        }
+        body.theme-frost .border-white\/10,
+        body.theme-frost .border-white\/5 {
+            border-color: #bfdbfe !important;
+        }
+        body.theme-light .badge-operator,
+        body.theme-frost .badge-operator {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+        body.theme-light ::-webkit-scrollbar-thumb,
+        body.theme-frost ::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, 0.2) !important;
+        }
+
+        /* Theme switcher pill */
+        .theme-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(15, 23, 42, 0.06);
+        }
+        body.theme-dark .theme-switcher {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .ts-btn {
+            border: none;
+            background: transparent;
+            padding: 4px 9px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.15s ease;
+        }
+        .ts-btn.active {
+            background: #0f172a;
+            color: #ffffff !important;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+        }
+        body.theme-frost .ts-btn.active {
+            background: #1d4ed8;
+        }
+        body.theme-dark .ts-btn {
+            color: #94a3b8;
+        }
+        body.theme-dark .ts-btn.active {
+            background: #f8fafc;
+            color: #0f172a !important;
+        }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-50 font-sans overflow-hidden h-screen select-none relative">
+<body class="theme-light bg-slate-950 text-slate-50 font-sans overflow-hidden h-screen select-none relative">
     <!-- Animated Particle Background -->
     <canvas id="particle-canvas"></canvas>
     
     <!-- Animated Ambient Glow -->
-    <div class="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[150px] pointer-events-none z-0 animate-pulse"></div>
-    <div class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-cyan-600/10 rounded-full blur-[120px] pointer-events-none z-0" style="animation: float 8s ease-in-out infinite;"></div>
+    <div class="dark-glow-bg absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[150px] pointer-events-none z-0 animate-pulse"></div>
+    <div class="dark-glow-bg absolute bottom-0 right-0 w-[400px] h-[400px] bg-cyan-600/10 rounded-full blur-[120px] pointer-events-none z-0" style="animation: float 8s ease-in-out infinite;"></div>
 
     <div class="h-screen w-full flex flex-col p-4 md:p-6 gap-3.5 relative z-10 box-border">
         
@@ -334,6 +536,11 @@
                     <span>📥</span> Sayılanları Geri Yüklə (Excel)
                 </button>
                 <input type="file" id="import-counted-input" accept=".xlsx" multiple style="display: none;" onchange="handleImportCountedExcel(event)">
+                <div class="theme-switcher" title="Panel temasını dəyiş">
+                    <button type="button" id="ts-light" class="ts-btn active" onclick="applyAdminTheme('light')">☀️ Ağ</button>
+                    <button type="button" id="ts-frost" class="ts-btn" onclick="applyAdminTheme('frost')">❄️ Mavi</button>
+                    <button type="button" id="ts-dark" class="ts-btn" onclick="applyAdminTheme('dark')">🌙 Tünd</button>
+                </div>
                 <a href="/logout" class="px-3 py-1.5 border border-white/10 bg-slate-800/40 hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-all text-xs font-medium rounded-xl flex items-center gap-1.5 shadow-sm active:scale-95">
                     <span>🚪</span> Çıxış
                 </a>
@@ -1057,7 +1264,7 @@
             } else if (diffVal < 0) {
                 diffEl.style.color = "#ef4444";
             } else {
-                diffEl.style.color = "#fafafa";
+                diffEl.style.color = "";
             }
         }
 
@@ -1999,6 +2206,33 @@
         }
     }
 
+    // ==========================================
+    // ADMIN TEMA DƏYİŞDİRİCİ (#1 AĞ, #8 MAVİ, TÜND)
+    // ==========================================
+    function applyAdminTheme(mode) {
+        const validModes = ["light", "frost", "dark"];
+        const chosen = validModes.includes(mode) ? mode : "light";
+        document.body.classList.remove("theme-light", "theme-frost", "theme-dark");
+        document.body.classList.add("theme-" + chosen);
+
+        validModes.forEach(m => {
+            const btn = document.getElementById("ts-" + m);
+            if (btn) btn.classList.toggle("active", m === chosen);
+        });
+
+        try {
+            localStorage.setItem("dore_admin_theme", chosen);
+        } catch (e) {}
+    }
+
+    (function initAdminTheme() {
+        let saved = "light";
+        try {
+            saved = localStorage.getItem("dore_admin_theme") || "light";
+        } catch (e) {}
+        applyAdminTheme(saved);
+    })();
+
     // Səhifə açılan kimi və hər 10 saniyədən bir avtomatik yenilə
     window.addEventListener("DOMContentLoaded", () => {
         loadAdminVozvratList();
@@ -2006,8 +2240,6 @@
     setTimeout(loadAdminVozvratList, 1500);
 
     </script>
-
-    >
 
 </body>
 </html>
