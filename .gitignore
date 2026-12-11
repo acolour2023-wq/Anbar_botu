@@ -9,7 +9,9 @@ operatorlar.txt
 upload_to_huggingface/operatorlar.txt
 inventory.db
 *.exe
+*.bak
 build/
 dist/
 .agents/
+static/uploads/
 
