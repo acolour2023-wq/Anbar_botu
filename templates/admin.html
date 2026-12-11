@@ -315,24 +315,72 @@
 
         /* Surfaces & Cards */
         body.theme-light header,
+        body.theme-light .card,
+        body.theme-light .table-container,
+        body.theme-light .modal-content,
         body.theme-light .bg-slate-900\/60,
         body.theme-light .bg-slate-900\/80,
+        body.theme-light .bg-slate-950\/60,
         body.theme-light .bg-slate-950\/80,
         body.theme-light .bg-slate-950\/90,
-        body.theme-light .bg-slate-900 {
-            background-color: rgba(255, 255, 255, 0.95) !important;
-            border-color: rgba(226, 232, 240, 0.95) !important;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+        body.theme-light .bg-slate-950,
+        body.theme-light .bg-slate-900,
+        body.theme-light .bg-zinc-900\/40,
+        body.theme-light .bg-zinc-900\/50,
+        body.theme-light .bg-zinc-950 {
+            background-color: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
         }
         body.theme-frost header,
+        body.theme-frost .card,
+        body.theme-frost .table-container,
+        body.theme-frost .modal-content,
         body.theme-frost .bg-slate-900\/60,
         body.theme-frost .bg-slate-900\/80,
+        body.theme-frost .bg-slate-950\/60,
         body.theme-frost .bg-slate-950\/80,
         body.theme-frost .bg-slate-950\/90,
-        body.theme-frost .bg-slate-900 {
-            background-color: rgba(255, 255, 255, 0.9) !important;
-            border-color: rgba(191, 219, 254, 0.85) !important;
+        body.theme-frost .bg-slate-950,
+        body.theme-frost .bg-slate-900,
+        body.theme-frost .bg-zinc-900\/40,
+        body.theme-frost .bg-zinc-900\/50,
+        body.theme-frost .bg-zinc-950 {
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            border-color: #bfdbfe !important;
             box-shadow: 0 4px 16px rgba(29, 78, 216, 0.05) !important;
+        }
+
+        /* Subtle nested surfaces (operator rows, drop-zone, say column, PIN pill) */
+        body.theme-light .drop-zone,
+        body.theme-light .bg-zinc-950\/50,
+        body.theme-light .bg-zinc-900\/20,
+        body.theme-light .bg-zinc-900\/10,
+        body.theme-light #operators-list > div,
+        body.theme-light #active-operators-list > div {
+            background-color: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+        }
+        body.theme-frost .drop-zone,
+        body.theme-frost .bg-zinc-950\/50,
+        body.theme-frost .bg-zinc-900\/20,
+        body.theme-frost .bg-zinc-900\/10,
+        body.theme-frost #operators-list > div,
+        body.theme-frost #active-operators-list > div {
+            background-color: #f0f7ff !important;
+            border-color: #bfdbfe !important;
+        }
+        body.theme-light .bg-zinc-900,
+        body.theme-light .bg-zinc-800 {
+            background-color: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #334155 !important;
+        }
+        body.theme-frost .bg-zinc-900,
+        body.theme-frost .bg-zinc-800 {
+            background-color: #e0edff !important;
+            border-color: #bfdbfe !important;
+            color: #1e3a8a !important;
         }
 
         /* Text contrast in Light & Frost */
@@ -343,15 +391,32 @@
         body.theme-light .text-slate-100,
         body.theme-frost .text-slate-100,
         body.theme-light .text-slate-200,
-        body.theme-frost .text-slate-200 {
+        body.theme-frost .text-slate-200,
+        body.theme-light .text-zinc-50,
+        body.theme-frost .text-zinc-50,
+        body.theme-light .text-zinc-100,
+        body.theme-frost .text-zinc-100,
+        body.theme-light .text-zinc-200,
+        body.theme-frost .text-zinc-200 {
             color: #0f172a !important;
         }
         body.theme-light .text-slate-300,
         body.theme-frost .text-slate-300,
         body.theme-light .text-slate-400,
-        body.theme-frost .text-slate-400 {
+        body.theme-frost .text-slate-400,
+        body.theme-light .text-zinc-300,
+        body.theme-frost .text-zinc-300,
+        body.theme-light .text-zinc-400,
+        body.theme-frost .text-zinc-400,
+        body.theme-light .text-zinc-500,
+        body.theme-frost .text-zinc-500 {
             color: #475569 !important;
         }
+        body.theme-light .text-zinc-800,
+        body.theme-frost .text-zinc-800 {
+            color: #cbd5e1 !important;
+        }
+
         /* Keep white text on solid dark/colored primary buttons */
         body.theme-light .bg-indigo-600,
         body.theme-light .bg-indigo-600 *,
@@ -363,64 +428,98 @@
         body.theme-frost .bg-rose-600 {
             color: #ffffff !important;
         }
-        body.theme-light .bg-indigo-600 {
+        body.theme-light .bg-indigo-600,
+        body.theme-light .bg-zinc-50 {
             background-color: #0f172a !important;
+            color: #ffffff !important;
         }
-        body.theme-light .bg-indigo-600:hover {
+        body.theme-light .bg-indigo-600:hover,
+        body.theme-light .bg-zinc-50:hover {
             background-color: #1e293b !important;
         }
-        body.theme-frost .bg-indigo-600 {
+        body.theme-frost .bg-indigo-600,
+        body.theme-frost .bg-zinc-50 {
             background-color: #1d4ed8 !important;
+            color: #ffffff !important;
         }
-        body.theme-frost .bg-indigo-600:hover {
+        body.theme-frost .bg-indigo-600:hover,
+        body.theme-frost .bg-zinc-50:hover {
             background-color: #1e40af !important;
         }
 
-        /* Subtle light buttons & inputs */
+        /* Subtle light buttons, inputs & select options */
         body.theme-light .bg-slate-800\/60,
         body.theme-light .bg-slate-800\/40,
         body.theme-light .bg-slate-800,
+        body.theme-light .bg-slate-700,
         body.theme-light .bg-black\/40,
+        body.theme-light #toggle-discrepancies-btn,
         body.theme-light input,
-        body.theme-light select {
-            background-color: #f8fafc !important;
+        body.theme-light select,
+        body.theme-light option {
+            background-color: #ffffff !important;
             border-color: #cbd5e1 !important;
             color: #0f172a !important;
+        }
+        body.theme-light #toggle-discrepancies-btn:hover {
+            background-color: #fffbeb !important;
+            border-color: #f59e0b !important;
+            color: #b45309 !important;
         }
         body.theme-frost .bg-slate-800\/60,
         body.theme-frost .bg-slate-800\/40,
         body.theme-frost .bg-slate-800,
+        body.theme-frost .bg-slate-700,
         body.theme-frost .bg-black\/40,
+        body.theme-frost #toggle-discrepancies-btn,
         body.theme-frost input,
-        body.theme-frost select {
-            background-color: #eff6ff !important;
+        body.theme-frost select,
+        body.theme-frost option {
+            background-color: #ffffff !important;
             border-color: #bfdbfe !important;
             color: #0f172a !important;
+        }
+        body.theme-frost #toggle-discrepancies-btn:hover {
+            background-color: #eff6ff !important;
+            border-color: #60a5fa !important;
+            color: #1d4ed8 !important;
         }
         body.theme-light .text-purple-300, body.theme-frost .text-purple-300 { color: #6d28d9 !important; }
         body.theme-light .text-rose-300, body.theme-frost .text-rose-300,
         body.theme-light .text-rose-400, body.theme-frost .text-rose-400 { color: #be123c !important; }
+        body.theme-light .text-red-400, body.theme-frost .text-red-400,
+        body.theme-light .text-red-500, body.theme-frost .text-red-500 { color: #dc2626 !important; }
         body.theme-light .text-sky-400, body.theme-frost .text-sky-400 { color: #0369a1 !important; }
         body.theme-light .text-teal-300, body.theme-frost .text-teal-300 { color: #0f766e !important; }
         body.theme-light .text-emerald-400, body.theme-frost .text-emerald-400 { color: #047857 !important; }
-        body.theme-light .text-amber-400, body.theme-frost .text-amber-400 { color: #b45309 !important; }
+        body.theme-light .text-amber-300, body.theme-frost .text-amber-300,
+        body.theme-light .text-amber-400, body.theme-frost .text-amber-400,
+        body.theme-light .text-amber-500, body.theme-frost .text-amber-500 { color: #b45309 !important; }
 
         /* Table & Borders in Light / Frost */
         body.theme-light thead,
         body.theme-light th {
-            background-color: #f1f5f9 !important;
+            background-color: #f8fafc !important;
             color: #475569 !important;
             border-color: #e2e8f0 !important;
+            box-shadow: 0 1px 0 0 #e2e8f0 !important;
         }
         body.theme-frost thead,
         body.theme-frost th {
-            background-color: #e0edff !important;
+            background-color: #e8f1ff !important;
             color: #1e3a8a !important;
             border-color: #bfdbfe !important;
+            box-shadow: 0 1px 0 0 #bfdbfe !important;
         }
         body.theme-light tbody tr,
-        body.theme-frost tbody tr {
+        body.theme-frost tbody tr,
+        body.theme-light .divide-zinc-800\/80 > :not([hidden]) ~ :not([hidden]),
+        body.theme-light .divide-zinc-800\/50 > :not([hidden]) ~ :not([hidden]) {
             border-color: #e2e8f0 !important;
+        }
+        body.theme-frost .divide-zinc-800\/80 > :not([hidden]) ~ :not([hidden]),
+        body.theme-frost .divide-zinc-800\/50 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #dbeafe !important;
         }
         body.theme-light tbody tr:hover {
             background-color: #f8fafc !important;
@@ -429,11 +528,21 @@
             background-color: #eff6ff !important;
         }
         body.theme-light .border-white\/10,
-        body.theme-light .border-white\/5 {
+        body.theme-light .border-white\/5,
+        body.theme-light .border-zinc-800,
+        body.theme-light .border-zinc-800\/80,
+        body.theme-light .border-zinc-800\/60,
+        body.theme-light .border-zinc-800\/40,
+        body.theme-light .border-zinc-700 {
             border-color: #e2e8f0 !important;
         }
         body.theme-frost .border-white\/10,
-        body.theme-frost .border-white\/5 {
+        body.theme-frost .border-white\/5,
+        body.theme-frost .border-zinc-800,
+        body.theme-frost .border-zinc-800\/80,
+        body.theme-frost .border-zinc-800\/60,
+        body.theme-frost .border-zinc-800\/40,
+        body.theme-frost .border-zinc-700 {
             border-color: #bfdbfe !important;
         }
         body.theme-light .badge-operator,
