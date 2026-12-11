@@ -9,9 +9,193 @@
     <style>
         body { font-family: 'Inter', sans-serif; background: #090d16; color: #f8fafc; }
         .font-outfit { font-family: 'Outfit', sans-serif; }
+
+        /* =========================================================
+           THEME LAYER: Executive Light (#1) & Frost Blue (#8)
+           ========================================================= */
+        body.theme-light,
+        body.theme-frost {
+            color: #0f172a !important;
+            background-attachment: fixed !important;
+        }
+        body.theme-light {
+            background-color: #f8fafc !important;
+            background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px) !important;
+            background-size: 24px 24px !important;
+        }
+        body.theme-frost {
+            background-color: #eff5fc !important;
+            background-image:
+                radial-gradient(ellipse 60% 45% at 0% 0%, rgba(191, 219, 254, 0.55), transparent 60%),
+                radial-gradient(ellipse 60% 45% at 100% 100%, rgba(186, 230, 253, 0.45), transparent 60%) !important;
+            background-size: cover !important;
+        }
+
+        /* Surfaces & Cards */
+        body.theme-light header,
+        body.theme-light .bg-slate-900\/80,
+        body.theme-light .bg-slate-900\/60,
+        body.theme-light .bg-slate-900 {
+            background-color: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+        }
+        body.theme-frost header,
+        body.theme-frost .bg-slate-900\/80,
+        body.theme-frost .bg-slate-900\/60,
+        body.theme-frost .bg-slate-900 {
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            border-color: #bfdbfe !important;
+            box-shadow: 0 4px 16px rgba(29, 78, 216, 0.05) !important;
+        }
+
+        /* Inputs, Selects & Neutral Buttons */
+        body.theme-light .bg-slate-800,
+        body.theme-light .bg-slate-950\/80,
+        body.theme-light .bg-white\/10,
+        body.theme-light .bg-white\/5,
+        body.theme-light select:not(.bg-blue-500\/20):not(.bg-emerald-500\/20),
+        body.theme-light option {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        body.theme-light .bg-slate-800:hover,
+        body.theme-light .bg-white\/10:hover,
+        body.theme-light .bg-white\/5:hover {
+            background-color: #f1f5f9 !important;
+        }
+        body.theme-frost .bg-slate-800,
+        body.theme-frost .bg-slate-950\/80,
+        body.theme-frost .bg-white\/10,
+        body.theme-frost .bg-white\/5,
+        body.theme-frost select:not(.bg-blue-500\/20):not(.bg-emerald-500\/20),
+        body.theme-frost option {
+            background-color: #ffffff !important;
+            border-color: #bfdbfe !important;
+            color: #0f172a !important;
+        }
+        body.theme-frost .bg-slate-800:hover,
+        body.theme-frost .bg-white\/10:hover,
+        body.theme-frost .bg-white\/5:hover {
+            background-color: #eff6ff !important;
+        }
+
+        /* Text contrast */
+        body.theme-light .text-white,
+        body.theme-frost .text-white,
+        body.theme-light .text-slate-200,
+        body.theme-frost .text-slate-200 {
+            color: #0f172a !important;
+        }
+        body.theme-light .text-slate-300,
+        body.theme-frost .text-slate-300,
+        body.theme-light .text-slate-400,
+        body.theme-frost .text-slate-400,
+        body.theme-light .text-slate-500,
+        body.theme-frost .text-slate-500 {
+            color: #475569 !important;
+        }
+        /* Keep white text on primary rose CTA */
+        body.theme-light .bg-rose-600,
+        body.theme-frost .bg-rose-600 {
+            color: #ffffff !important;
+        }
+        /* Colored text & badges on light surfaces */
+        body.theme-light .text-rose-300, body.theme-frost .text-rose-300,
+        body.theme-light .text-rose-400, body.theme-frost .text-rose-400 { color: #be123c !important; }
+        body.theme-light .text-red-400, body.theme-frost .text-red-400 { color: #dc2626 !important; }
+        body.theme-light .text-amber-400, body.theme-frost .text-amber-400 { color: #b45309 !important; }
+        body.theme-light .text-blue-300, body.theme-frost .text-blue-300 { color: #1d4ed8 !important; }
+        body.theme-light .text-emerald-300, body.theme-frost .text-emerald-300 { color: #047857 !important; }
+        body.theme-light .text-purple-200, body.theme-frost .text-purple-200 { color: #6d28d9 !important; }
+
+        body.theme-light .bg-blue-500\/20, body.theme-frost .bg-blue-500\/20 {
+            background-color: #dbeafe !important;
+            border-color: #93c5fd !important;
+        }
+        body.theme-light .bg-emerald-500\/20, body.theme-frost .bg-emerald-500\/20 {
+            background-color: #d1fae5 !important;
+            border-color: #6ee7b7 !important;
+        }
+
+        /* Table Header & Rows */
+        body.theme-light thead tr {
+            background-color: #f8fafc !important;
+            color: #475569 !important;
+            border-color: #e2e8f0 !important;
+        }
+        body.theme-frost thead tr {
+            background-color: #e8f1ff !important;
+            color: #1e3a8a !important;
+            border-color: #bfdbfe !important;
+        }
+        body.theme-light tbody.divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #e2e8f0 !important;
+        }
+        body.theme-frost tbody.divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #dbeafe !important;
+        }
+        body.theme-light tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
+        body.theme-frost tbody tr:hover {
+            background-color: #eff6ff !important;
+        }
+        body.theme-light .border-white\/10,
+        body.theme-light .border-white\/5,
+        body.theme-light .border-white\/15 {
+            border-color: #e2e8f0 !important;
+        }
+        body.theme-frost .border-white\/10,
+        body.theme-frost .border-white\/5,
+        body.theme-frost .border-white\/15 {
+            border-color: #bfdbfe !important;
+        }
+
+        /* Theme switcher pill */
+        .theme-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(15, 23, 42, 0.06);
+        }
+        body.theme-dark .theme-switcher {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .ts-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 10px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.15s ease;
+        }
+        .ts-btn.active {
+            background: #0f172a;
+            color: #ffffff !important;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+        }
+        body.theme-frost .ts-btn.active {
+            background: #1d4ed8;
+        }
+        body.theme-dark .ts-btn {
+            color: #94a3b8;
+        }
+        body.theme-dark .ts-btn.active {
+            background: #f8fafc;
+            color: #0f172a !important;
+        }
     </style>
 </head>
-<body class="min-h-screen p-4 md:p-8 flex flex-col">
+<body class="theme-light min-h-screen p-4 md:p-8 flex flex-col">
 
     <!-- Header -->
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl mb-6">
@@ -38,6 +222,11 @@
             <button onclick="resetVozvratDatabase()" title="Ay sonu bazanı təmizləmək üçün" class="px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold border border-red-500/30 transition-all flex items-center gap-1.5 cursor-pointer">
                 🗑️ <span>Bazanı Sıfırla</span>
             </button>
+            <div class="theme-switcher" title="Panel temasını dəyiş">
+                <button type="button" id="ts-light" class="ts-btn active" onclick="applyAdminTheme('light')">☀️ Ağ</button>
+                <button type="button" id="ts-frost" class="ts-btn" onclick="applyAdminTheme('frost')">❄️ Mavi</button>
+                <button type="button" id="ts-dark" class="ts-btn" onclick="applyAdminTheme('dark')">🌙 Tünd</button>
+            </div>
         </div>
     </header>
 
@@ -419,6 +608,23 @@
                 alert("Bağlantı xətası: " + err.message);
             }
         }
+
+        function applyAdminTheme(mode) {
+            const validModes = ["light", "frost", "dark"];
+            const chosen = validModes.includes(mode) ? mode : "light";
+            document.body.classList.remove("theme-light", "theme-frost", "theme-dark");
+            document.body.classList.add("theme-" + chosen);
+            validModes.forEach(m => {
+                const btn = document.getElementById("ts-" + m);
+                if (btn) btn.classList.toggle("active", m === chosen);
+            });
+            try { localStorage.setItem("dore_admin_theme", chosen); } catch (e) {}
+        }
+        (function initTheme() {
+            let saved = "light";
+            try { saved = localStorage.getItem("dore_admin_theme") || "light"; } catch (e) {}
+            applyAdminTheme(saved);
+        })();
 
         window.addEventListener('DOMContentLoaded', loadFakturalar);
     </script>
