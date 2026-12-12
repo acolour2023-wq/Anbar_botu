@@ -251,6 +251,10 @@
                     <option value="SIT">🟡 Şəmkir SİT Anbarı</option>
                 </select>
             </div>
+
+            <div class="flex items-center">
+                <input type="text" id="vozvrat-search-input" oninput="renderFakturalar()" placeholder="🔍 Faktura №, mağaza, təmsilçi axtar..." class="px-3.5 py-1.5 w-60 bg-slate-800 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 focus:outline-none focus:border-rose-500" />
+            </div>
         </div>
 
         <div class="flex items-center gap-6">
@@ -297,6 +301,36 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Modal: Faktura Mallarına Baxış və Düzəliş -->
+    <div id="itemsModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden flex items-center justify-center p-3 md:p-6" onclick="if(event.target===this) closeItemsModal()">
+        <div class="relative bg-slate-900 border border-white/15 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between p-4 bg-slate-950/80 border-b border-white/10">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-mono font-bold text-xs border border-rose-500/30" id="items-modal-no">-</span>
+                    <span class="text-slate-200 font-bold text-xs" id="items-modal-alici">-</span>
+                    <span class="text-slate-400 text-xs" id="items-modal-meta"></span>
+                </div>
+                <button onclick="closeItemsModal()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-bold cursor-pointer">✕ Bağla</button>
+            </div>
+            <div class="flex-1 overflow-auto p-4">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-800/90 text-slate-300 font-bold border-b border-white/10">
+                            <th class="p-2.5">Artikl</th>
+                            <th class="p-2.5">Məhsulun Adı</th>
+                            <th class="p-2.5 text-center w-24">Miqdar</th>
+                            <th class="p-2.5 text-center w-28">Cəm (₼)</th>
+                            <th class="p-2.5 text-center w-24">Saxla</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-modal-tbody" class="divide-y divide-white/5 text-slate-200">
+                        <tr><td colspan="5" class="p-8 text-center text-slate-400">Yüklənir...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -439,11 +473,175 @@
             if (e.key === "Escape") closeImageModal();
         });
 
+        let allFakturalar = [];
+
+        function renderFakturalar() {
+            const tbody = document.getElementById("faktura-tbody");
+            const badge = document.getElementById("vozvrat-badge");
+            const q = (document.getElementById("vozvrat-search-input")?.value || "").trim().toLowerCase();
+
+            const list = allFakturalar.filter(f => {
+                if (!q) return true;
+                return (
+                    (f.faktura_no || "").toLowerCase().includes(q) ||
+                    (f.alici || "").toLowerCase().includes(q) ||
+                    (f.temsilci || "").toLowerCase().includes(q) ||
+                    (f.operator || "").toLowerCase().includes(q) ||
+                    (f.tarix || "").toLowerCase().includes(q)
+                );
+            });
+
+            badge.innerText = `${list.length} Faktura`;
+            document.getElementById("stat-count").innerText = list.length;
+
+            let totalQty = 0;
+            let totalSum = 0;
+            list.forEach(f => {
+                totalQty += Number(f.toplam_miqdar || 0);
+                totalSum += Number(f.yekun_mebleg || 0);
+            });
+
+            document.getElementById("stat-qty").innerText = `${totalQty.toFixed(0)} ədəd`;
+            document.getElementById("stat-total").innerText = `${totalSum.toFixed(2)} ₼`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" class="p-12 text-center text-slate-500 text-sm">Axtarışa uyğun qaytarma fakturası tapılmadı.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(f => {
+                const safeAlici = (f.alici || '').replace(/'/g, "\\'");
+                const safeFakturaNo = (f.faktura_no || '').replace(/'/g, "\\'");
+                const hasSekil = Boolean(f.sekil_path);
+                
+                const rawAnbar = (f.anbar || '').toUpperCase();
+                let selectedVal = "SHEMKIR YARARSIZ MALLAR ANBARI";
+                if (rawAnbar.includes("YARARSIZ")) selectedVal = "SHEMKIR YARARSIZ MALLAR ANBARI";
+                else if (rawAnbar.includes("SIT")) selectedVal = "SHEMKIR SIT ANBARI";
+                else if (rawAnbar.includes("SHEMKIR") || rawAnbar.includes("SEMKIR") || rawAnbar.includes("YARARLI")) selectedVal = "SHEMKIR ANBARI";
+
+                return `
+                <tr class="hover:bg-white/[0.03] transition-colors">
+                    <td class="p-3.5 font-bold font-mono text-white text-sm">
+                        <button type="button" onclick="openItemsModal(${f.id})" title="Fakturanın içindəki mallara bax və düzəliş et" class="hover:underline text-left inline-flex items-center gap-1.5 cursor-pointer">
+                            <span>${f.faktura_no || '-'}</span>
+                            <span class="text-[10px] opacity-60">📋</span>
+                        </button>
+                    </td>
+                    <td class="p-3.5 text-slate-400">${f.tarix || '-'}</td>
+                    <td class="p-3.5 whitespace-nowrap">
+                        <select onchange="updateFakturaBolge(${f.id}, this.value)" title="Bölgəni dəyiş" class="text-xs font-bold rounded-full px-2.5 py-1 focus:outline-none cursor-pointer border ${f.bolge === 'Şəmkir' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'}">
+                            <option value="Gəncə" class="bg-slate-900 text-emerald-300" ${(f.bolge || 'Gəncə') === 'Gəncə' ? 'selected' : ''}>📍 Gəncə</option>
+                            <option value="Şəmkir" class="bg-slate-900 text-blue-300" ${f.bolge === 'Şəmkir' ? 'selected' : ''}>📍 Şəmkir</option>
+                        </select>
+                    </td>
+                    <td class="p-3.5">
+                        <select onchange="updateFakturaAnbar(${f.id}, this.value)" title="Qəbul edilən anbarı dəyiş" class="text-xs bg-slate-950/80 hover:bg-slate-900 text-slate-200 border border-slate-700/80 rounded-lg px-2.5 py-1.5 font-semibold focus:outline-none focus:border-rose-500 cursor-pointer">
+                            <option value="SHEMKIR YARARSIZ MALLAR ANBARI" ${selectedVal === 'SHEMKIR YARARSIZ MALLAR ANBARI' ? 'selected' : ''}>🔴 Şəmkir Yararsız</option>
+                            <option value="SHEMKIR ANBARI" ${selectedVal === 'SHEMKIR ANBARI' ? 'selected' : ''}>🟢 Şəmkir Yararlı</option>
+                            <option value="SHEMKIR SIT ANBARI" ${selectedVal === 'SHEMKIR SIT ANBARI' ? 'selected' : ''}>🟡 Şəmkir SİT</option>
+                        </select>
+                    </td>
+                    <td class="p-3.5 text-slate-200 font-medium">${f.temsilci || '-'}</td>
+                    <td class="p-3.5 text-slate-300 font-medium">${f.alici || '-'}</td>
+                    <td class="p-3.5 text-right font-bold text-slate-200">${Number(f.toplam_miqdar || 0).toFixed(0)}</td>
+                    <td class="p-3.5 text-right font-bold font-mono text-rose-400 text-sm">${Number(f.yekun_mebleg || 0).toFixed(2)} ₼</td>
+                    <td class="p-3.5 text-slate-400">${f.operator || '-'}</td>
+                    <td class="p-3.5 text-center">
+                        ${hasSekil ? `
+                            <button onclick="openImageModal(${f.id}, '${safeFakturaNo}', '${safeAlici}', '${f.sekil_path}', ${f.page_count || 1})" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-slate-200 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1 transition">
+                                Bax 👁️ ${f.page_count && f.page_count > 1 ? `<span class='ml-1 px-1.5 py-0.2 rounded bg-purple-500/30 text-purple-200 text-[10px]'>${f.page_count}v</span>` : ''}
+                            </button>
+                        ` : '-'}
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <button onclick="deleteFaktura(${f.id})" class="px-2.5 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg text-xs font-semibold border border-red-500/20 cursor-pointer">Sil 🗑️</button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        async function openItemsModal(fakturaId) {
+            const modal = document.getElementById("itemsModal");
+            const tbody = document.getElementById("items-modal-tbody");
+            modal.classList.remove("hidden");
+            tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400">Mallar yüklənir...</td></tr>';
+
+            try {
+                const resp = await fetch(`/api/vozvrat/items/${fakturaId}`);
+                const res = await resp.json();
+                if (res.status !== "success") {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-red-400">Xəta: ${res.message}</td></tr>`;
+                    return;
+                }
+                const f = res.faktura;
+                document.getElementById("items-modal-no").innerText = f.faktura_no || "-";
+                document.getElementById("items-modal-alici").innerText = f.alici || "-";
+                document.getElementById("items-modal-meta").innerText = `${f.tarix || ''} • ${f.temsilci || ''}`;
+
+                if (!res.items || res.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400">Bu fakturada mal sətiri tapılmadı.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = res.items.map(it => {
+                    const safeName = (it.malin_adi || "").replace(/"/g, "&quot;");
+                    const safeArt = (it.artikl || "").replace(/"/g, "&quot;");
+                    return `
+                    <tr>
+                        <td class="p-2"><input id="it-art-${it.id}" type="text" value="${safeArt}" class="w-24 px-2 py-1 rounded-lg border border-slate-700 bg-slate-800 text-xs font-mono" /></td>
+                        <td class="p-2"><input id="it-name-${it.id}" type="text" value="${safeName}" class="w-full px-2 py-1 rounded-lg border border-slate-700 bg-slate-800 text-xs" /></td>
+                        <td class="p-2 text-center"><input id="it-qty-${it.id}" type="number" step="any" value="${Number(it.miqdar || 0)}" class="w-20 px-2 py-1 rounded-lg border border-slate-700 bg-slate-800 text-xs text-center font-bold" /></td>
+                        <td class="p-2 text-center"><input id="it-cem-${it.id}" type="number" step="0.01" value="${Number(it.cem || 0).toFixed(2)}" class="w-24 px-2 py-1 rounded-lg border border-slate-700 bg-slate-800 text-xs text-center font-mono font-bold" /></td>
+                        <td class="p-2 text-center">
+                            <button type="button" onclick="saveVozvratItem(${it.id}, this)" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold cursor-pointer">💾 Saxla</button>
+                        </td>
+                    </tr>`;
+                }).join("");
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-400">Bağlantı xətası!</td></tr>';
+            }
+        }
+
+        function closeItemsModal() {
+            document.getElementById("itemsModal").classList.add("hidden");
+        }
+
+        async function saveVozvratItem(itemId, btn) {
+            const artikl = document.getElementById(`it-art-${itemId}`).value.trim();
+            const malin_adi = document.getElementById(`it-name-${itemId}`).value.trim();
+            const miqdar = parseFloat(document.getElementById(`it-qty-${itemId}`).value || "0");
+            const cem = parseFloat(document.getElementById(`it-cem-${itemId}`).value || "0");
+            const origText = btn.innerText;
+            btn.innerText = "⏳...";
+            btn.disabled = true;
+            try {
+                const resp = await fetch("/api/vozvrat/update_item", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ item_id: itemId, artikl, malin_adi, miqdar, cem })
+                });
+                const res = await resp.json();
+                if (res.status === "success") {
+                    btn.innerText = "✅ Oldu";
+                    loadFakturalar();
+                    setTimeout(() => { btn.innerText = origText; btn.disabled = false; }, 1200);
+                } else {
+                    alert("Xəta: " + res.message);
+                    btn.innerText = origText;
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                alert("Bağlantı xətası: " + e.message);
+                btn.innerText = origText;
+                btn.disabled = false;
+            }
+        }
+
         async function loadFakturalar() {
             const bolgeVal = document.getElementById("bolge-filter").value;
             const anbarVal = document.getElementById("anbar-filter").value;
             const tbody = document.getElementById("faktura-tbody");
-            const badge = document.getElementById("vozvrat-badge");
             const dlBtn = document.getElementById("download-excel-btn");
 
             const params = new URLSearchParams();
@@ -458,72 +656,8 @@
                 const res = await resp.json();
 
                 if (res.status === "success" && res.fakturalar) {
-                    const list = res.fakturalar;
-                    badge.innerText = `${list.length} Faktura`;
-                    document.getElementById("stat-count").innerText = list.length;
-
-                    let totalQty = 0;
-                    let totalSum = 0;
-
-                    list.forEach(f => {
-                        totalQty += Number(f.toplam_miqdar || 0);
-                        totalSum += Number(f.yekun_mebleg || 0);
-                    });
-
-                    document.getElementById("stat-qty").innerText = `${totalQty.toFixed(0)} ədəd`;
-                    document.getElementById("stat-total").innerText = `${totalSum.toFixed(2)} ₼`;
-
-                    if (list.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="11" class="p-12 text-center text-slate-500 text-sm">Heç bir qaytarma fakturası tapılmadı.</td></tr>';
-                        return;
-                    }
-
-                    tbody.innerHTML = list.map(f => {
-                        const safeAlici = (f.alici || '').replace(/'/g, "\\'");
-                        const safeFakturaNo = (f.faktura_no || '').replace(/'/g, "\\'");
-                        const hasSekil = Boolean(f.sekil_path);
-                        
-                        const rawAnbar = (f.anbar || '').toUpperCase();
-                        let selectedVal = "SHEMKIR YARARSIZ MALLAR ANBARI";
-                        if (rawAnbar.includes("YARARSIZ")) selectedVal = "SHEMKIR YARARSIZ MALLAR ANBARI";
-                        else if (rawAnbar.includes("SIT")) selectedVal = "SHEMKIR SIT ANBARI";
-                        else if (rawAnbar.includes("SHEMKIR") || rawAnbar.includes("SEMKIR") || rawAnbar.includes("YARARLI")) selectedVal = "SHEMKIR ANBARI";
-
-                        return `
-                        <tr class="hover:bg-white/[0.03] transition-colors">
-                            <td class="p-3.5 font-bold font-mono text-white text-sm">${f.faktura_no || '-'}</td>
-                            <td class="p-3.5 text-slate-400">${f.tarix || '-'}</td>
-                            <td class="p-3.5 whitespace-nowrap">
-                                <select onchange="updateFakturaBolge(${f.id}, this.value)" title="Bölgəni dəyiş" class="text-xs font-bold rounded-full px-2.5 py-1 focus:outline-none cursor-pointer border ${f.bolge === 'Şəmkir' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'}">
-                                    <option value="Gəncə" class="bg-slate-900 text-emerald-300" ${(f.bolge || 'Gəncə') === 'Gəncə' ? 'selected' : ''}>📍 Gəncə</option>
-                                    <option value="Şəmkir" class="bg-slate-900 text-blue-300" ${f.bolge === 'Şəmkir' ? 'selected' : ''}>📍 Şəmkir</option>
-                                </select>
-                            </td>
-                            <td class="p-3.5">
-                                <select onchange="updateFakturaAnbar(${f.id}, this.value)" title="Qəbul edilən anbarı dəyiş" class="text-xs bg-slate-950/80 hover:bg-slate-900 text-slate-200 border border-slate-700/80 rounded-lg px-2.5 py-1.5 font-semibold focus:outline-none focus:border-rose-500 cursor-pointer">
-                                    <option value="SHEMKIR YARARSIZ MALLAR ANBARI" ${selectedVal === 'SHEMKIR YARARSIZ MALLAR ANBARI' ? 'selected' : ''}>🔴 Şəmkir Yararsız</option>
-                                    <option value="SHEMKIR ANBARI" ${selectedVal === 'SHEMKIR ANBARI' ? 'selected' : ''}>🟢 Şəmkir Yararlı</option>
-                                    <option value="SHEMKIR SIT ANBARI" ${selectedVal === 'SHEMKIR SIT ANBARI' ? 'selected' : ''}>🟡 Şəmkir SİT</option>
-                                </select>
-                            </td>
-                            <td class="p-3.5 text-slate-200 font-medium">${f.temsilci || '-'}</td>
-                            <td class="p-3.5 text-slate-300 font-medium">${f.alici || '-'}</td>
-                            <td class="p-3.5 text-right font-bold text-slate-200">${Number(f.toplam_miqdar || 0).toFixed(0)}</td>
-                            <td class="p-3.5 text-right font-bold font-mono text-rose-400 text-sm">${Number(f.yekun_mebleg || 0).toFixed(2)} ₼</td>
-                            <td class="p-3.5 text-slate-400">${f.operator || '-'}</td>
-                            <td class="p-3.5 text-center">
-                                ${hasSekil ? `
-                                    <button onclick="openImageModal(${f.id}, '${safeFakturaNo}', '${safeAlici}', '${f.sekil_path}', ${f.page_count || 1})" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 text-slate-200 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1 transition">
-                                        Bax 👁️ ${f.page_count && f.page_count > 1 ? `<span class='ml-1 px-1.5 py-0.2 rounded bg-purple-500/30 text-purple-200 text-[10px]'>${f.page_count}v</span>` : ''}
-                                    </button>
-                                ` : '-'}
-                            </td>
-                            <td class="p-3.5 text-center">
-                                <button onclick="deleteFaktura(${f.id})" class="px-2.5 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg text-xs font-semibold border border-red-500/20 cursor-pointer">Sil 🗑️</button>
-                            </td>
-                        </tr>
-                        `;
-                    }).join('');
+                    allFakturalar = res.fakturalar;
+                    renderFakturalar();
                 }
             } catch (err) {
                 tbody.innerHTML = '<tr><td colspan="11" class="p-12 text-center text-red-400">Yükləyərkən xəta baş verdi</td></tr>';

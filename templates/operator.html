@@ -1084,16 +1084,26 @@
             border-color: #bfdbfe !important;
         }
         body.theme-light .calc-op-btn,
-        body.theme-light .btn-secondary:not(#logout-btn) {
+        body.theme-light .btn-secondary:not(#logout-btn),
+        body.theme-light .filter-pill:not(.active) {
             background: #f1f5f9 !important;
             color: #0f172a !important;
             border: 1px solid #cbd5e1 !important;
         }
         body.theme-frost .calc-op-btn,
-        body.theme-frost .btn-secondary:not(#logout-btn) {
+        body.theme-frost .btn-secondary:not(#logout-btn),
+        body.theme-frost .filter-pill:not(.active) {
             background: #eff6ff !important;
             color: #1e3a8a !important;
             border: 1px solid #bfdbfe !important;
+        }
+        body.theme-light #new-prod-barcode {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+        }
+        body.theme-frost #new-prod-barcode {
+            background: #eff6ff !important;
+            color: #1e3a8a !important;
         }
         body.theme-light .history-item,
         body.theme-light .product-list-item,
@@ -1508,7 +1518,7 @@
             </div>
             
             <div class="row" style="margin-top: 10px; gap: 12px; display: flex;">
-                <button type="button" class="btn btn-secondary" onclick="closeNewProductModal()" style="flex: 1; padding: 14px; background-color: #475569;">Ləğv et</button>
+                <button type="button" class="btn btn-secondary" onclick="closeNewProductModal()" style="flex: 1; padding: 14px;">Ləğv et</button>
                 <button type="button" class="btn btn-success" onclick="submitNewProductModal()" style="flex: 1; padding: 14px;">Yadda Saxla</button>
             </div>
         </div>

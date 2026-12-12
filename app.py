@@ -2527,6 +2527,65 @@ def api_vozvrat_update_bolge():
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+@app.route("/api/vozvrat/items/<int:faktura_id>", methods=["GET"])
+def api_vozvrat_items(faktura_id):
+    try:
+        is_pg = (get_db_type() == "postgres")
+        ph = "%s" if is_pg else "?"
+        f_rows = execute_query(
+            f"SELECT id, faktura_no, tarix, bolge, anbar, temsilci, alici, toplam_miqdar, yekun_mebleg FROM vozvrat_fakturalar WHERE id = {ph}",
+            (faktura_id,), fetch=True
+        )
+        if not f_rows:
+            return jsonify({"status": "error", "message": "Faktura tapılmadı"}), 404
+        items = execute_query(
+            f"SELECT id, artikl, barkod, malin_adi, miqdar, qiymet, endirim_faiz, endirimli_qiymet, cem FROM vozvrat_mallar WHERE faktura_id = {ph} ORDER BY id ASC",
+            (faktura_id,), fetch=True
+        ) or []
+        return jsonify({"status": "success", "faktura": f_rows[0], "items": items})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/vozvrat/update_item", methods=["POST"])
+def api_vozvrat_update_item():
+    try:
+        data = request.get_json(silent=True) or request.form
+        item_id = data.get("item_id")
+        if not item_id:
+            return jsonify({"status": "error", "message": "Mal ID tələb olunur"}), 400
+
+        miqdar = float(data.get("miqdar", 0))
+        cem = float(data.get("cem", 0))
+        malin_adi = (data.get("malin_adi") or "").strip()
+        artikl = (data.get("artikl") or "").strip()
+
+        is_pg = (get_db_type() == "postgres")
+        ph = "%s" if is_pg else "?"
+        row = execute_query(f"SELECT faktura_id FROM vozvrat_mallar WHERE id = {ph}", (item_id,), fetch=True)
+        if not row:
+            return jsonify({"status": "error", "message": "Mal sətiri tapılmadı"}), 404
+        faktura_id = row[0]["faktura_id"]
+
+        execute_query(
+            f"UPDATE vozvrat_mallar SET artikl = {ph}, malin_adi = {ph}, miqdar = {ph}, cem = {ph} WHERE id = {ph}",
+            (artikl, malin_adi, miqdar, cem, item_id)
+        )
+        # Fakturanın ümumi sayını və məbləğini avtomatik yenidən hesabla
+        totals = execute_query(
+            f"SELECT COALESCE(SUM(miqdar), 0) AS t_miq, COALESCE(SUM(cem), 0) AS t_cem FROM vozvrat_mallar WHERE faktura_id = {ph}",
+            (faktura_id,), fetch=True
+        )
+        if totals:
+            t_miq = float(totals[0]["t_miq"] or 0)
+            t_cem = float(totals[0]["t_cem"] or 0)
+            execute_query(
+                f"UPDATE vozvrat_fakturalar SET toplam_miqdar = {ph}, yekun_mebleg = {ph} WHERE id = {ph}",
+                (t_miq, t_cem, faktura_id)
+            )
+        return jsonify({"status": "success", "message": "Mal sətiri yeniləndi!"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
 @app.route("/api/vozvrat/image/<int:faktura_id>")
 def api_vozvrat_image(faktura_id):
     try:
