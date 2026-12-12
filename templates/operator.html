@@ -2,30 +2,24 @@
 <html lang="az">
 <head>
     <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Doregroup — Mobil Anbar Sayımı</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Doregroup">
     <script>
-        // Force clear mobile browser cache & service workers
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function(registrations) {
-                for (let registration of registrations) {
-                    registration.unregister();
-                }
-            });
-        }
-        if ('caches' in window) {
-            caches.keys().then(function(names) {
-                for (let name of names) {
-                    caches.delete(name);
-                }
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').catch(function() {});
             });
         }
     </script>
-    <meta name="google" content="notranslate">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mobil Anbar Sayımı</title>
-    <link rel="manifest" href="/manifest.json">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Sayım">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap&subset=latin,latin-ext" rel="stylesheet">
     <script src="/html5-qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'"></script>
     <script>
@@ -1094,18 +1088,42 @@
             background: #f8fafc;
             color: #0f172a !important;
         }
+        .pwa-install-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin: 10px auto 0;
+            padding: 7px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: #ffffff !important;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .pwa-install-btn:active {
+            transform: scale(0.96);
+        }
     </style>
-    <script src="https://unpkg.com/html5-qrcode/html5-qrcode.min.js"></script>
 </head>
 <body class="theme-light">
     <div class="container">
         <header>
             <h1>Mobil Anbar Sayımı</h1>
             <p>Bulud Serverinə qoşulub</p>
-            <div class="theme-switcher" title="Panel temasını dəyiş">
-                <button type="button" id="ts-light" class="ts-btn active" onclick="applyAdminTheme('light')">☀️ Ağ</button>
-                <button type="button" id="ts-frost" class="ts-btn" onclick="applyAdminTheme('frost')">❄️ Mavi</button>
-                <button type="button" id="ts-dark" class="ts-btn" onclick="applyAdminTheme('dark')">🌙 Tünd</button>
+            <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                <div class="theme-switcher" style="margin-top: 0;" title="Panel temasını dəyiş">
+                    <button type="button" id="ts-light" class="ts-btn active" onclick="applyAdminTheme('light')">☀️ Ağ</button>
+                    <button type="button" id="ts-frost" class="ts-btn" onclick="applyAdminTheme('frost')">❄️ Mavi</button>
+                    <button type="button" id="ts-dark" class="ts-btn" onclick="applyAdminTheme('dark')">🌙 Tünd</button>
+                </div>
+                <button type="button" id="pwa-install-btn" class="pwa-install-btn" style="margin: 0;" onclick="triggerPwaInstall()">
+                    📲 Tətbiqi Yüklə
+                </button>
             </div>
         </header>
 
@@ -2356,7 +2374,7 @@
                 
                 html5QrCode.stop().then(() => {
                     html5QrCode.clear();
-                    html5QrCode = new Html5Qrcode("reader");
+                    html5QrCode = createHtml5QrCodeInstance();
                     runScannerWithId(nextCameraId);
                 }).catch(err => {
                     console.error("Camera switch error:", err);
@@ -2503,11 +2521,35 @@
             ring.classList.add("active");
         }
 
+        let isScanLocked = false;
+
+        function createHtml5QrCodeInstance() {
+            const readerBox = document.getElementById("reader");
+            if (readerBox) readerBox.innerHTML = "";
+            if (typeof Html5QrcodeSupportedFormats !== "undefined") {
+                const fastFormats = [
+                    Html5QrcodeSupportedFormats.EAN_13,
+                    Html5QrcodeSupportedFormats.EAN_8,
+                    Html5QrcodeSupportedFormats.CODE_128,
+                    Html5QrcodeSupportedFormats.CODE_39,
+                    Html5QrcodeSupportedFormats.UPC_A,
+                    Html5QrcodeSupportedFormats.UPC_E,
+                    Html5QrcodeSupportedFormats.ITF,
+                    Html5QrcodeSupportedFormats.QR_CODE
+                ].filter(f => f !== undefined);
+                if (fastFormats.length > 0) {
+                    return new Html5Qrcode("reader", {
+                        formatsToSupport: fastFormats,
+                        verbose: false
+                    });
+                }
+            }
+            return new Html5Qrcode("reader");
+        }
+
         function runScannerWithId(cameraIdOrFacingMode, fallbackStage = 0) {
             if (!html5QrCode) {
-                const readerBox = document.getElementById("reader");
-                if (readerBox) readerBox.innerHTML = "";
-                html5QrCode = new Html5Qrcode("reader");
+                html5QrCode = createHtml5QrCodeInstance();
             }
             
             // Build flexible cross-browser video constraints (avoid overly strict min/max limits)
@@ -2538,7 +2580,9 @@
                 cameraIdOrFacingMode, 
                 config, 
                 (decodedText) => {
-                    if (navigator.vibrate) navigator.vibrate(100);
+                    if (isScanLocked) return;
+                    isScanLocked = true;
+                    if (navigator.vibrate) navigator.vibrate(80);
                     playBeep(1200, 80, 0.4);
                     
                     // Green Flash Overlay
@@ -2552,7 +2596,7 @@
                         barcodeInput.value = decodedText;
                         stopScanner();
                         searchProduct(decodedText, false);
-                    }, 220);
+                    }, 180);
                 },
                 () => {}
             ).then(() => {
@@ -2634,12 +2678,13 @@
 
         function startScanner() {
             resetInputs(true);
+            isScanLocked = false;
 
             // Secure context & MediaDevices API check
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 const isHttp = window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
                 if (isHttp) {
-                    alert("⚠️ KAMERA TƏHLÜKƏSİZ BAĞLANTI (HTTPS) TƏLƏB EDİR!\n\nBrauzerlər təhlükəsizlik səbəbindən kameranı yalnız HTTPS qorunan bağlantılarda açır.\n\nSayta HTTPS protokolu ilə (və ya HuggingFace linki ilə) daxil olun.");
+                    alert("⚠️ KAMERA TƏHLÜKƏSİZ BAĞLANTI (HTTPS) TƏLƏB EDİR!\n\nBrauzerlər təhlükəsizlik səbəbindən kameranı yalnız HTTPS qorunan bağlantılarda açır.\n\nZəhmət olmasa sayta HTTPS linki ilə daxil olun.");
                 } else {
                     alert("⚠️ Bu brauzer video/kamera rejimini dəstəkləmir və ya kamera imkanı bloklanıb.");
                 }
@@ -2683,9 +2728,7 @@
             
             const doStart = () => {
                 try {
-                    const readerBox = document.getElementById("reader");
-                    if (readerBox) readerBox.innerHTML = "";
-                    html5QrCode = new Html5Qrcode("reader");
+                    html5QrCode = createHtml5QrCodeInstance();
                 } catch(e) {
                     console.error("Html5Qrcode init error:", e);
                 }
@@ -2700,19 +2743,28 @@
                         switchBtn.style.display = "none";
                     }
                     
+                    // Əsas arxa kameranı seç (ultra-wide / macro / tele linzalardan qaç)
                     let defaultCameraId = { facingMode: "environment" };
                     currentCameraIndex = -1;
+                    const badLensWords = ["wide", "ultra", "macro", "tele", "depth", "0.5", "front", "user", "selfie"];
+                    let fallbackBackIdx = -1;
                     for (let i = 0; i < scannerCameras.length; i++) {
                         const label = (scannerCameras[i].label || "").toLowerCase();
-                        if (label.includes("back") || label.includes("rear") || label.includes("environment") || label.includes("arka")) {
-                            defaultCameraId = scannerCameras[i].id;
-                            currentCameraIndex = i;
-                            break;
+                        const isBack = label.includes("back") || label.includes("rear") || label.includes("environment") || label.includes("arka");
+                        if (isBack) {
+                            if (fallbackBackIdx === -1) fallbackBackIdx = i;
+                            const isBadLens = badLensWords.some(w => label.includes(w));
+                            if (!isBadLens) {
+                                defaultCameraId = scannerCameras[i].id;
+                                currentCameraIndex = i;
+                                break;
+                            }
                         }
                     }
-                    if (currentCameraIndex === -1 && scannerCameras.length > 0) {
-                        defaultCameraId = scannerCameras[0].id;
-                        currentCameraIndex = 0;
+                    // Əgər bütün arxa linzalarda ultra/wide/macro varsa, Android-in əsas environment kamerasına burax
+                    if (currentCameraIndex === -1 && fallbackBackIdx !== -1) {
+                        currentCameraIndex = fallbackBackIdx;
+                        defaultCameraId = { facingMode: "environment" };
                     }
                     
                     runScannerWithId(defaultCameraId);
@@ -2735,6 +2787,7 @@
         }
 
         function stopScanner() {
+            isScanLocked = false;
             document.body.classList.remove("scanner-active");
             document.documentElement.classList.remove("scanner-active");
             if (autoFocusTimer) {
@@ -3453,6 +3506,10 @@
             const btn = document.getElementById("ts-" + m);
             if (btn) btn.classList.toggle("active", m === chosen);
         });
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+            metaTheme.setAttribute("content", chosen === "dark" ? "#06111f" : chosen === "frost" ? "#eff5fc" : "#f8fafc");
+        }
         try { localStorage.setItem("dore_admin_theme", chosen); } catch (e) {}
     }
     (function initOperatorTheme() {
@@ -3460,6 +3517,43 @@
         try { saved = localStorage.getItem("dore_admin_theme") || "light"; } catch (e) {}
         applyAdminTheme(saved);
     })();
+
+    // ==========================================
+    // PWA (TELEFONA PROQRAM KİMİ QURAŞDIRMA)
+    // ==========================================
+    let deferredPwaPrompt = null;
+    const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn && !isStandaloneApp) btn.style.display = 'inline-flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredPwaPrompt = null;
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) btn.style.display = 'none';
+    });
+
+    if (isIosDevice && !isStandaloneApp) {
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) btn.style.display = 'inline-flex';
+    }
+
+    async function triggerPwaInstall() {
+        if (deferredPwaPrompt) {
+            deferredPwaPrompt.prompt();
+            try { await deferredPwaPrompt.userChoice; } catch (e) {}
+            deferredPwaPrompt = null;
+            const btn = document.getElementById('pwa-install-btn');
+            if (btn) btn.style.display = 'none';
+        } else if (isIosDevice) {
+            alert("📲 iPhone-da tam ekran tətbiq kimi quraşdırmaq üçün:\n\n1. Safari-də aşağıdakı Paylaş (⬆️) düyməsinə basın\n2. 'Ana Ekrana Əlavə Et' (Add to Home Screen) seçin\n3. 'Əlavə et' basın.");
+        }
+    }
 
 </script>
 </body>

@@ -476,18 +476,27 @@ def update_operator_activity():
 @app.route("/manifest.json")
 def serve_manifest():
     manifest_data = {
-        "name": "Mobil Anbar Sayımı",
-        "short_name": "Sayım",
+        "name": "Doregroup Anbar Sayımı",
+        "short_name": "Doregroup",
+        "description": "Doregroup Mobil Anbar Sayımı və Qaytarma (Vozvrat) Sistemi",
         "start_url": "/",
+        "scope": "/",
         "display": "standalone",
-        "background_color": "#0F172A",
-        "theme_color": "#6366F1",
+        "background_color": "#f8fafc",
+        "theme_color": "#0f172a",
         "orientation": "portrait",
         "icons": [
             {
-                "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366F1'/><path d='M30 30h40v40H30z' fill='none' stroke='white' stroke-width='6'/><circle cx='50' cy='50' r='10' fill='white'/></svg>",
-                "sizes": "192x192 512x512",
-                "type": "image/svg+xml"
+                "src": "/static/icon-192.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "any maskable"
+            },
+            {
+                "src": "/static/icon-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable"
             }
         ]
     }
@@ -496,58 +505,42 @@ def serve_manifest():
 @app.route("/sw.js")
 def serve_sw():
     sw_code = """
-    const CACHE_NAME = 'anbar-sayimi-v23';
-    const ASSETS = [
-        '/',
+    const CACHE_NAME = 'doregroup-anbar-v24';
+    const STATIC_ASSETS = [
         '/html5-qrcode.min.js',
-        'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap'
+        '/static/icon-192.png',
+        '/static/icon-512.png'
     ];
-    
+
     self.addEventListener('install', (e) => {
         e.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => {
-                return cache.addAll(ASSETS);
-            }).then(() => self.skipWaiting())
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting())
         );
     });
-    
+
     self.addEventListener('activate', (e) => {
         e.waitUntil(
-            caches.keys().then((keys) => {
-                return Promise.all(
-                    keys.map((key) => {
-                        if (key !== CACHE_NAME) {
-                            return caches.delete(key);
-                        }
-                    })
-                );
-            }).then(() => self.clients.claim())
+            caches.keys().then((keys) => Promise.all(
+                keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null))
+            )).then(() => self.clients.claim())
         );
     });
-    
+
+    // Network-first: həmişə ən yeni versiyanı gətirir, yalnız oflayn olanda keşdən verir
     self.addEventListener('fetch', (e) => {
-        if (e.request.method !== 'GET' || e.request.url.includes('/add_count') || e.request.url.includes('/get_products') || e.request.url.includes('/get_product_details') || e.request.url.includes('/api/active_operators') || e.request.url.includes('/download_')) {
+        if (e.request.method !== 'GET') return;
+        const url = e.request.url;
+        if (url.includes('/api/') || url.includes('/add_count') || url.includes('/get_products') || url.includes('/get_product_details') || url.includes('/download_')) {
             return;
         }
         e.respondWith(
-            caches.match(e.request).then((cachedResponse) => {
-                if (cachedResponse) {
-                    return cachedResponse;
+            fetch(e.request).then((response) => {
+                if (response && response.status === 200 && response.type === 'basic') {
+                    const clone = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
                 }
-                return fetch(e.request).then((response) => {
-                    if (response && response.status === 200 && response.type === 'basic') {
-                        const responseToCache = response.clone();
-                        caches.open(CACHE_NAME).then((cache) => {
-                            cache.put(e.request, responseToCache);
-                        });
-                    }
-                    return response;
-                }).catch(() => {
-                    if (e.request.mode === 'navigate') {
-                        return caches.match('/');
-                    }
-                });
-            })
+                return response;
+            }).catch(() => caches.match(e.request).then((cached) => cached || (e.request.mode === 'navigate' ? caches.match('/') : undefined)))
         );
     });
     """
