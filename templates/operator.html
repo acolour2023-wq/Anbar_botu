@@ -479,13 +479,23 @@
             background: #000 !important;
             border: none !important;
             box-shadow: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        .scanner-viewport {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+            background: #000;
         }
         #reader {
             border: none !important;
             width: 100% !important;
             height: 100% !important;
-            flex: 1;
-            position: relative;
+            position: absolute !important;
+            inset: 0 !important;
         }
         #reader video {
             object-fit: cover !important;
@@ -505,168 +515,246 @@
         #reader select, #reader span,
         #reader img { display: none !important; }
 
-        /* Modern Scanner Viewfinder Frame on Full Screen */
+        /* Modern Wide Barcode Viewfinder Frame */
         .modern-scanner-viewfinder {
             position: absolute !important;
             top: 50% !important;
             left: 50% !important;
             transform: translate(-50%, -50%) !important;
-            width: min(90vw, 360px) !important;
-            height: min(68vw, 260px) !important;
+            width: min(86vw, 340px) !important;
+            height: min(50vw, 200px) !important;
             z-index: 9010 !important;
             pointer-events: none !important;
-            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.52) !important;
-            border-radius: 22px !important;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.48) !important;
+            border-radius: 20px !important;
             margin: 0 !important;
         }
 
-        /* 4 Sleek Neon Green Corner Brackets */
+        /* 4 Sleek Corner Brackets */
         .modern-corner {
             position: absolute !important;
-            width: 40px !important;
-            height: 40px !important;
-            border: 5px solid #00d084 !important;
+            width: 34px !important;
+            height: 34px !important;
+            border: 4.5px solid #10b981 !important;
             pointer-events: none !important;
         }
+        body.theme-frost .modern-corner {
+            border-color: #38bdf8 !important;
+        }
         .modern-corner.top-left {
-            top: -3px !important; left: -3px !important;
+            top: -2px !important; left: -2px !important;
             border-right: none !important; border-bottom: none !important;
-            border-top-left-radius: 20px !important;
-            box-shadow: -3px -3px 16px rgba(0, 208, 132, 0.8) !important;
+            border-top-left-radius: 18px !important;
+            box-shadow: -2px -2px 14px rgba(16, 185, 129, 0.65) !important;
         }
         .modern-corner.top-right {
-            top: -3px !important; right: -3px !important;
+            top: -2px !important; right: -2px !important;
             border-left: none !important; border-bottom: none !important;
-            border-top-right-radius: 20px !important;
-            box-shadow: 3px -3px 16px rgba(0, 208, 132, 0.8) !important;
+            border-top-right-radius: 18px !important;
+            box-shadow: 2px -2px 14px rgba(16, 185, 129, 0.65) !important;
         }
         .modern-corner.bottom-left {
-            bottom: -3px !important; left: -3px !important;
+            bottom: -2px !important; left: -2px !important;
             border-right: none !important; border-top: none !important;
-            border-bottom-left-radius: 20px !important;
-            box-shadow: -3px 3px 16px rgba(0, 208, 132, 0.8) !important;
+            border-bottom-left-radius: 18px !important;
+            box-shadow: -2px 2px 14px rgba(16, 185, 129, 0.65) !important;
         }
         .modern-corner.bottom-right {
-            bottom: -3px !important; right: -3px !important;
+            bottom: -2px !important; right: -2px !important;
             border-left: none !important; border-top: none !important;
-            border-bottom-right-radius: 20px !important;
-            box-shadow: 3px 3px 16px rgba(0, 208, 132, 0.8) !important;
+            border-bottom-right-radius: 18px !important;
+            box-shadow: 2px 2px 14px rgba(16, 185, 129, 0.65) !important;
         }
 
         /* Animated Laser Scan Line */
         .modern-laser-line {
             position: absolute;
-            left: 4%;
-            width: 92%;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, #00d084, #38bdf8, #00d084, transparent);
-            box-shadow: 0 0 14px #00d084;
-            border-radius: 3px;
+            left: 5%;
+            width: 90%;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, #34d399, #10b981, transparent);
+            box-shadow: 0 0 12px #10b981;
+            border-radius: 4px;
             animation: laserScan 2s ease-in-out infinite;
         }
+        body.theme-frost .modern-laser-line {
+            background: linear-gradient(90deg, transparent, #38bdf8, #34d399, #38bdf8, transparent);
+            box-shadow: 0 0 12px #38bdf8;
+        }
         @keyframes laserScan {
-            0% { top: 8%; opacity: 0.3; }
-            50% { top: 88%; opacity: 1; }
-            100% { top: 8%; opacity: 0.3; }
-        }
-
-        /* Modern Status Badge */
-        .scanner-status-badge {
-            position: absolute;
-            top: max(20px, env(safe-area-inset-top));
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 7px 18px;
-            border-radius: 20px;
-            color: #fff;
-            font-size: 0.85rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            z-index: 9020;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-            pointer-events: none;
-        }
-        .scanner-status-badge .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #00d084;
-            box-shadow: 0 0 8px #00d084;
-            animation: pulseDot 1.5s infinite;
+            0% { top: 10%; opacity: 0.35; }
+            50% { top: 86%; opacity: 1; }
+            100% { top: 10%; opacity: 0.35; }
         }
         @keyframes pulseDot {
-            0% { opacity: 1; }
+            0%, 100% { opacity: 1; }
             50% { opacity: 0.3; }
-            100% { opacity: 1; }
         }
 
-        /* Round Floating Control Buttons */
-        .scanner-round-btn {
-            position: absolute;
-            width: 48px;
-            height: 48px;
+        /* Theme-Aware One-Hand Bottom Sheet */
+        .scanner-sheet {
+            position: relative;
+            z-index: 9025;
+            border-radius: 24px 24px 0 0;
+            margin-top: -20px;
+            padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.32);
+            background: rgba(15, 23, 42, 0.96);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+        }
+        .scanner-sheet-handle {
+            width: 38px;
+            height: 4px;
+            border-radius: 99px;
+            margin: 0 auto -2px;
+            background: rgba(255, 255, 255, 0.22);
+        }
+        .scanner-sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .scanner-sheet-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+        .scanner-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .scanner-status-pill .dot {
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(255, 255, 255, 0.25);
-            color: #fff;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulseDot 1.5s infinite;
+        }
+        .scanner-controls-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+        .scanner-sheet-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 11px 8px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+        .scanner-sheet-btn:active {
+            transform: scale(0.95);
+        }
+        .scanner-sheet-btn.torch-on {
+            background: rgba(251, 191, 36, 0.24) !important;
+            border-color: rgba(251, 191, 36, 0.65) !important;
+            color: #fde68a !important;
+        }
+        .scanner-close-full {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            background: rgba(239, 68, 68, 0.22);
+            color: #fecaca;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            z-index: 9020;
-            transition: background 0.2s, transform 0.15s;
-            outline: none;
-            padding: 0;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+            gap: 6px;
+            transition: transform 0.12s ease;
         }
-        .scanner-round-btn:active {
-            transform: scale(0.88);
-            background: rgba(255, 255, 255, 0.3);
-        }
-        .scanner-round-btn.top-left {
-            top: max(20px, env(safe-area-inset-top));
-            left: 20px;
-        }
-        .scanner-round-btn.top-right {
-            top: max(20px, env(safe-area-inset-top));
-            right: 20px;
-        }
-        .scanner-round-btn.bottom-right {
-            bottom: max(24px, env(safe-area-inset-bottom));
-            right: 24px;
-        }
-        .scanner-round-btn.top-center {
-            top: max(20px, env(safe-area-inset-top));
-            left: 50%;
-            transform: translateX(-50%);
+        .scanner-close-full:active {
+            transform: scale(0.98);
         }
         #scanner-zoom-val {
-            font-size: 0.95rem;
-            font-weight: 700;
-            font-family: 'Inter', sans-serif;
-            letter-spacing: -0.5px;
-        }
-        .scanner-watermark {
-            position: absolute;
-            bottom: max(24px, env(safe-area-inset-bottom));
-            left: 50%;
-            transform: translateX(-50%);
-            color: rgba(255, 255, 255, 0.7);
-            font-family: 'Outfit', sans-serif;
             font-size: 0.85rem;
-            font-weight: 700;
-            letter-spacing: 3.5px;
-            pointer-events: none;
-            z-index: 9015;
-            text-transform: uppercase;
+            font-weight: 800;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Executive Light (#1) Scanner Sheet */
+        body.theme-light .scanner-sheet {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            color: #0f172a;
+        }
+        body.theme-light .scanner-sheet-handle { background: #cbd5e1; }
+        body.theme-light .scanner-status-pill {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+        body.theme-light .scanner-sheet-btn {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #0f172a;
+        }
+        body.theme-light .scanner-sheet-btn.torch-on {
+            background: #fef3c7 !important;
+            border-color: #f59e0b !important;
+            color: #92400e !important;
+        }
+        body.theme-light .scanner-close-full {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        /* Frost Blue (#8) Scanner Sheet */
+        body.theme-frost .scanner-sheet {
+            background: #f0f7ff;
+            border-top: 1px solid #bfdbfe;
+            color: #0f172a;
+        }
+        body.theme-frost .scanner-sheet-handle { background: #93c5fd; }
+        body.theme-frost .scanner-status-pill {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-color: #93c5fd;
+        }
+        body.theme-frost .scanner-sheet-btn {
+            background: #ffffff;
+            border-color: #bfdbfe;
+            color: #1e3a8a;
+        }
+        body.theme-frost .scanner-sheet-btn.torch-on {
+            background: #fef3c7 !important;
+            border-color: #f59e0b !important;
+            color: #92400e !important;
+        }
+        body.theme-frost .scanner-close-full {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #ffffff;
         }
         .focus-ring {
             position: absolute;
@@ -1426,54 +1514,63 @@
         </div>
     </div>
 
-    <!-- Scanner Area (Modern Mobile Modal) -->
+    <!-- Scanner Area (Theme-Aware One-Hand Mobile Scanner) -->
     <div id="scanner-container">
         <div class="scanner-backdrop">
             <div class="scanner-card">
-                <div id="reader" onclick="triggerManualFocus(event)" style="cursor: pointer;"></div>
-                
-                <!-- Modern Viewfinder Frame & Scanning Laser -->
-                <div class="modern-scanner-viewfinder">
-                    <div class="modern-corner top-left"></div>
-                    <div class="modern-corner top-right"></div>
-                    <div class="modern-corner bottom-left"></div>
-                    <div class="modern-corner bottom-right"></div>
-                    <div class="modern-laser-line"></div>
+                <!-- Live Camera Viewport -->
+                <div class="scanner-viewport">
+                    <div id="reader" onclick="triggerManualFocus(event)" style="cursor: pointer;"></div>
+
+                    <!-- Wide Barcode Viewfinder Frame & Laser -->
+                    <div class="modern-scanner-viewfinder">
+                        <div class="modern-corner top-left"></div>
+                        <div class="modern-corner top-right"></div>
+                        <div class="modern-corner bottom-left"></div>
+                        <div class="modern-corner bottom-right"></div>
+                        <div class="modern-laser-line"></div>
+                    </div>
                 </div>
 
-                <div class="scanner-status-badge">
-                    <span class="dot"></span>
-                    <span>🎯 Avto-Fokus • Barkodu Skan Edin</span>
+                <!-- Theme-Aware Bottom Control Sheet -->
+                <div class="scanner-sheet">
+                    <div class="scanner-sheet-handle"></div>
+                    <div class="scanner-sheet-head">
+                        <span class="scanner-sheet-title">Barkod Skaneri</span>
+                        <span class="scanner-status-pill">
+                            <span class="dot"></span>
+                            <span>Avto-Fokus</span>
+                        </span>
+                    </div>
+
+                    <div class="scanner-controls-row">
+                        <button type="button" class="scanner-sheet-btn" id="scanner-torch-btn" title="Fənər">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor"></path>
+                                <line id="torch-slash" x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2.3"></line>
+                            </svg>
+                            <span>Fənər</span>
+                        </button>
+
+                        <button type="button" class="scanner-sheet-btn" id="scanner-zoom-btn" title="Böyüt">
+                            <span id="scanner-zoom-val">1x</span>
+                            <span>Zoom</span>
+                        </button>
+
+                        <button type="button" class="scanner-sheet-btn" id="scanner-switch-btn" title="Kameranı Dəyiş" style="display: none;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M23 4v6h-6"></path>
+                                <path d="M1 20v-6h6"></path>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                            <span>Kamera</span>
+                        </button>
+                    </div>
+
+                    <button type="button" class="scanner-close-full" id="scanner-close-btn" title="Bağla">
+                        ✕ Kameranı Bağla
+                    </button>
                 </div>
-                
-                <!-- Controls -->
-                <button type="button" class="scanner-round-btn top-left" id="scanner-torch-btn" title="Fənər">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor"></path>
-                        <line id="torch-slash" x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2.5"></line>
-                    </svg>
-                </button>
-                
-                <button type="button" class="scanner-round-btn top-right" id="scanner-close-btn" title="Bağla">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-                
-                <button type="button" class="scanner-round-btn top-center" id="scanner-switch-btn" title="Kameranı Dəyiş" style="display: none;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <path d="M23 4v6h-6"></path>
-                        <path d="M1 20v-6h6"></path>
-                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                    </svg>
-                </button>
-                
-                <button type="button" class="scanner-round-btn bottom-right" id="scanner-zoom-btn" title="Böyüt">
-                    <span id="scanner-zoom-val">1x</span>
-                </button>
-                
-                <div class="scanner-watermark">S C A N N E R</div>
             </div>
         </div>
     </div>
@@ -2367,7 +2464,7 @@
                 isTorchOn = false;
                 const torchBtn = document.getElementById("scanner-torch-btn");
                 if (torchBtn) {
-                    torchBtn.style.background = "rgba(0, 0, 0, 0.5)";
+                    torchBtn.classList.remove("torch-on");
                 }
                 const slash = document.getElementById("torch-slash");
                 if (slash) slash.style.display = "block";
@@ -2397,10 +2494,10 @@
                             const torchBtn = document.getElementById("scanner-torch-btn");
                             if (isTorchOn) {
                                 if (slash) slash.style.display = "none";
-                                if (torchBtn) torchBtn.style.background = "rgba(251, 191, 36, 0.35)";
+                                if (torchBtn) torchBtn.classList.add("torch-on");
                             } else {
                                 if (slash) slash.style.display = "block";
-                                if (torchBtn) torchBtn.style.background = "rgba(0, 0, 0, 0.5)";
+                                if (torchBtn) torchBtn.classList.remove("torch-on");
                             }
                         }).catch(err => {
                             console.error("Torch application error:", err);
@@ -2708,8 +2805,8 @@
             
             const torchBtn = document.getElementById("scanner-torch-btn");
             if (torchBtn) {
-                torchBtn.style.background = "rgba(0, 0, 0, 0.5)";
-                torchBtn.style.opacity = "0.3";
+                torchBtn.classList.remove("torch-on");
+                torchBtn.style.opacity = "0.4";
                 torchBtn.style.pointerEvents = "none";
             }
             
@@ -2805,7 +2902,7 @@
             const slash = document.getElementById("torch-slash");
             if (slash) slash.style.display = "block";
             const torchBtn = document.getElementById("scanner-torch-btn");
-            if (torchBtn) torchBtn.style.background = "rgba(0, 0, 0, 0.5)";
+            if (torchBtn) torchBtn.classList.remove("torch-on");
             
             lastPinchDist = null;
             scannerContainer.style.display = "none";
