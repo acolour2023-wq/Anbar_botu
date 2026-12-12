@@ -2586,6 +2586,59 @@ def api_vozvrat_update_item():
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+@app.route("/api/vozvrat/search_product", methods=["GET"])
+def api_vozvrat_search_product():
+    try:
+        q_text = (request.args.get("q") or "").strip().lower()
+        bolge = (request.args.get("bolge") or "").strip()
+        anbar = (request.args.get("anbar") or "").strip()
+
+        if len(q_text) < 2:
+            return jsonify({"status": "success", "items": [], "summary": {"total_rows": 0, "total_qty": 0, "total_cem": 0, "unique_invoices": 0}})
+
+        is_pg = (get_db_type() == "postgres")
+        ph = "%s" if is_pg else "?"
+        like_val = f"%{q_text}%"
+
+        sql = f"""
+            SELECT m.id, m.faktura_id, f.faktura_no, f.tarix, f.bolge, f.anbar, f.temsilci, f.alici,
+                   m.artikl, m.barkod, m.malin_adi, m.miqdar, m.cem
+            FROM vozvrat_mallar m
+            JOIN vozvrat_fakturalar f ON m.faktura_id = f.id
+            WHERE (
+                LOWER(COALESCE(m.malin_adi, '')) LIKE {ph}
+                OR LOWER(COALESCE(m.barkod, '')) LIKE {ph}
+                OR LOWER(COALESCE(m.artikl, '')) LIKE {ph}
+            )
+        """
+        params = [like_val, like_val, like_val]
+        if bolge:
+            sql += f" AND f.bolge = {ph}"
+            params.append(bolge)
+        if anbar:
+            sql += f" AND UPPER(COALESCE(f.anbar, '')) LIKE {ph}"
+            params.append(f"%{anbar.upper()}%")
+
+        sql += " ORDER BY f.id DESC, m.id ASC LIMIT 200"
+        rows = execute_query(sql, tuple(params), fetch=True) or []
+
+        total_qty = sum(float(r.get("miqdar") or 0) for r in rows)
+        total_cem = sum(float(r.get("cem") or 0) for r in rows)
+        unique_inv = len(set(r.get("faktura_id") for r in rows))
+
+        return jsonify({
+            "status": "success",
+            "items": rows,
+            "summary": {
+                "total_rows": len(rows),
+                "total_qty": round(total_qty, 2),
+                "total_cem": round(total_cem, 2),
+                "unique_invoices": unique_inv
+            }
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
 @app.route("/api/vozvrat/image/<int:faktura_id>")
 def api_vozvrat_image(faktura_id):
     try:

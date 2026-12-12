@@ -252,8 +252,11 @@
                 </select>
             </div>
 
-            <div class="flex items-center">
-                <input type="text" id="vozvrat-search-input" oninput="renderFakturalar()" placeholder="🔍 Faktura №, mağaza, təmsilçi axtar..." class="px-3.5 py-1.5 w-60 bg-slate-800 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 focus:outline-none focus:border-rose-500" />
+            <div class="flex items-center gap-2">
+                <input type="text" id="vozvrat-search-input" oninput="renderFakturalar()" placeholder="🔍 Faktura №, mağaza, təmsilçi..." class="px-3.5 py-1.5 w-56 bg-slate-800 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 focus:outline-none focus:border-rose-500" />
+                <button type="button" onclick="openProductSearchModal()" class="px-3 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/30 text-xs font-bold transition-all cursor-pointer whitespace-nowrap">
+                    🔎 Məhsul üzrə Axtar
+                </button>
             </div>
         </div>
 
@@ -301,6 +304,51 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Modal: Məhsul üzrə Faktura Axtarışı -->
+    <div id="productSearchModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden flex items-center justify-center p-3 md:p-6" onclick="if(event.target===this) closeProductSearchModal()">
+        <div class="relative bg-slate-900 border border-white/15 rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between gap-3 p-4 bg-slate-950/80 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">🔎</span>
+                    <div>
+                        <h2 class="text-sm font-bold font-outfit text-white">Məhsul üzrə Faktura Axtarışı</h2>
+                        <p class="text-[11px] text-slate-400">Məhsul adı, artikl və ya barkod yazın — hansı fakturalarda və mağazalardan qayıtdığını görün</p>
+                    </div>
+                </div>
+                <button onclick="closeProductSearchModal()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-bold cursor-pointer">✕ Bağla</button>
+            </div>
+
+            <div class="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <input type="text" id="prod-search-query" oninput="scheduleProductSearch()" placeholder="Məs: Walkin, C.L, 20128 və ya 4600702080674..." class="flex-1 min-w-[240px] px-3.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold text-slate-200 focus:outline-none focus:border-blue-500" />
+                <div class="flex items-center gap-4 text-xs">
+                    <div><span class="text-slate-400">Faktura:</span> <strong id="ps-inv-count" class="text-white font-outfit">0</strong></div>
+                    <div><span class="text-slate-400">Cəmi Say:</span> <strong id="ps-qty-sum" class="text-amber-400 font-outfit">0 ədəd</strong></div>
+                    <div><span class="text-slate-400">Cəmi Məbləğ:</span> <strong id="ps-cem-sum" class="text-rose-400 font-outfit">0.00 ₼</strong></div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-auto p-4">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-800/90 text-slate-300 font-bold border-b border-white/10">
+                            <th class="p-2.5">Faktura №</th>
+                            <th class="p-2.5">Tarix</th>
+                            <th class="p-2.5">Bölgə</th>
+                            <th class="p-2.5">Mağaza / Alıcı</th>
+                            <th class="p-2.5">Artikl / Barkod</th>
+                            <th class="p-2.5">Məhsulun Adı</th>
+                            <th class="p-2.5 text-right">Miqdar</th>
+                            <th class="p-2.5 text-right">Cəm</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prod-search-tbody" class="divide-y divide-white/5 text-slate-200">
+                        <tr><td colspan="8" class="p-10 text-center text-slate-400">Axtarmaq üçün ən azı 2 hərf və ya rəqəm yazın...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -600,6 +648,85 @@
                 }).join("");
             } catch (e) {
                 tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-400">Bağlantı xətası!</td></tr>';
+            }
+        }
+
+        let prodSearchTimer = null;
+
+        function openProductSearchModal() {
+            const modal = document.getElementById("productSearchModal");
+            modal.classList.remove("hidden");
+            const inp = document.getElementById("prod-search-query");
+            if (inp) {
+                setTimeout(() => inp.focus(), 60);
+                if (inp.value.trim().length >= 2) runProductSearch();
+            }
+        }
+
+        function closeProductSearchModal() {
+            document.getElementById("productSearchModal").classList.add("hidden");
+        }
+
+        function scheduleProductSearch() {
+            if (prodSearchTimer) clearTimeout(prodSearchTimer);
+            prodSearchTimer = setTimeout(runProductSearch, 240);
+        }
+
+        async function runProductSearch() {
+            const q = (document.getElementById("prod-search-query")?.value || "").trim();
+            const tbody = document.getElementById("prod-search-tbody");
+            const bolgeVal = document.getElementById("bolge-filter").value;
+            const anbarVal = document.getElementById("anbar-filter").value;
+
+            if (q.length < 2) {
+                document.getElementById("ps-inv-count").innerText = "0";
+                document.getElementById("ps-qty-sum").innerText = "0 ədəd";
+                document.getElementById("ps-cem-sum").innerText = "0.00 ₼";
+                tbody.innerHTML = '<tr><td colspan="8" class="p-10 text-center text-slate-400">Axtarmaq üçün ən azı 2 hərf və ya rəqəm yazın...</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-400">Axtarılır...</td></tr>';
+            try {
+                const params = new URLSearchParams({ q });
+                if (bolgeVal) params.append("bolge", bolgeVal);
+                if (anbarVal) params.append("anbar", anbarVal);
+                const resp = await fetch(`/api/vozvrat/search_product?${params.toString()}`);
+                const res = await resp.json();
+
+                if (res.status !== "success") {
+                    tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-400">Xəta: ${res.message}</td></tr>`;
+                    return;
+                }
+
+                const s = res.summary || {};
+                document.getElementById("ps-inv-count").innerText = s.unique_invoices || 0;
+                document.getElementById("ps-qty-sum").innerText = `${Number(s.total_qty || 0).toFixed(0)} ədəd`;
+                document.getElementById("ps-cem-sum").innerText = `${Number(s.total_cem || 0).toFixed(2)} ₼`;
+
+                if (!res.items || res.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="p-10 text-center text-slate-400">Bu sorğuya uyğun məhsul heç bir fakturada tapılmadı.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = res.items.map(it => `
+                    <tr class="hover:bg-white/[0.03] transition-colors">
+                        <td class="p-2.5 font-bold font-mono text-white">
+                            <button type="button" onclick="closeProductSearchModal(); openItemsModal(${it.faktura_id});" class="hover:underline cursor-pointer">${it.faktura_no || '-'}</button>
+                        </td>
+                        <td class="p-2.5 text-slate-400 whitespace-nowrap">${it.tarix || '-'}</td>
+                        <td class="p-2.5 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${it.bolge === 'Şəmkir' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'}">${it.bolge || 'Gəncə'}</span>
+                        </td>
+                        <td class="p-2.5 text-slate-300 font-medium">${it.alici || '-'}</td>
+                        <td class="p-2.5 font-mono text-slate-400">${it.artikl || it.barkod || '-'}</td>
+                        <td class="p-2.5 text-slate-200 font-medium">${it.malin_adi || '-'}</td>
+                        <td class="p-2.5 text-right font-bold text-slate-200">${Number(it.miqdar || 0).toFixed(0)}</td>
+                        <td class="p-2.5 text-right font-bold font-mono text-rose-400">${Number(it.cem || 0).toFixed(2)} ₼</td>
+                    </tr>
+                `).join("");
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-red-400">Bağlantı xətası!</td></tr>';
             }
         }
 
