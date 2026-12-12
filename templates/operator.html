@@ -2283,7 +2283,7 @@
 
         cancelBtn.addEventListener("click", () => resetInputs());
 
-        function resetInputs(clearBarcode = true) {
+        function resetInputs(clearBarcode = true, shouldFocus = true) {
             if (searchTimeout) clearTimeout(searchTimeout);
             currentProduct = null;
             if (clearBarcode) {
@@ -2305,7 +2305,7 @@
                 historyCard.style.display = "block";
             }
             
-            if (clearBarcode) barcodeInput.focus();
+            if (clearBarcode && shouldFocus) barcodeInput.focus();
         }
 
         const toggleHistoryBtn = document.getElementById("toggle-history-btn");
@@ -2677,7 +2677,14 @@
         }
 
         function startScanner() {
-            resetInputs(true);
+            // Telefon klaviaturasını dərhal bağla ki kameranın üstünə açılmasın
+            if (document.activeElement && typeof document.activeElement.blur === "function") {
+                document.activeElement.blur();
+            }
+            if (barcodeInput) barcodeInput.blur();
+            if (qtyInput) qtyInput.blur();
+
+            resetInputs(true, false);
             isScanLocked = false;
 
             // Secure context & MediaDevices API check
